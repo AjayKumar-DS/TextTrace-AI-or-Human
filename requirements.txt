@@ -5,3 +5,5 @@ joblib
 plotly
 streamlit
 pytest
+ftfy
+pylatexenc
