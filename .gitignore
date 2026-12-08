@@ -193,3 +193,6 @@ __marimo__/
 # Datasets exceed GitHub's 100 MB file limit; keep them local
 data/raw/*.parquet
 data/processed/*.parquet
+
+# Local data (download from Google Drive)
+DATA/

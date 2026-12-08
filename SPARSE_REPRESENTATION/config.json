@@ -1,0 +1,17 @@
+{
+ "versions": {
+  "raw": [
+   "../DATA/package_all_feature_include/train_B_peer_elephant_dig.parquet",
+   "../DATA/package_all_feature_include/extra_testset_SIG.parquet"
+  ],
+  "clean": [
+   "../DATA/package_all_feature_removed/train_B_feature_cleaned.parquet",
+   "../DATA/package_all_feature_removed/extra_testset_SIG_feature_cleaned.parquet"
+  ],
+  "with_markdown": [
+   "../DATA/package_with_markdown/train_B_with_markdown_feature_cleaned.parquet",
+   "../DATA/package_with_markdown/extra_testset_SIG_with_markdown_feature_cleaned.parquet"
+  ]
+ },
+ "n_words": 150
+}

@@ -1,0 +1,361 @@
+question,cls,kind,rank,feature,weight,train_docs
+Q1,human cues,word,1,said,7.42,10011
+Q1,human cues,word,2,is,6.54,153661
+Q1,human cues,word,3,of·the,6.41,104792
+Q1,human cues,word,4,of,5.86,181104
+Q1,human cues,word,5,very,5.74,11286
+Q1,human cues,word,6,it·is,5.58,11715
+Q1,human cues,word,7,in·the,4.47,57196
+Q1,human cues,word,8,in,4.18,160837
+Q1,human cues,word,9,are,4.11,98527
+Q1,human cues,word,10,we,4.07,15806
+Q1,human cues,word,11,be,3.91,71189
+Q1,human cues,word,12,paper·is,3.79,27400
+Q1,human cues,word,13,as·well,3.79,5204
+Q1,human cues,word,14,in·this,3.77,11121
+Q1,human cues,word,15,in·which,3.73,1569
+Q1,human cues,char,1,well·,4.06,13715
+Q1,human cues,char,2,ell·,4.02,18389
+Q1,human cues,char,3,·is·,3.6,153310
+Q1,human cues,char,4,·said,3.57,10013
+Q1,human cues,char,5,ll·,3.53,66687
+Q1,human cues,char,6,said,3.53,10039
+Q1,human cues,char,7,·sai,3.33,10245
+Q1,human cues,char,8,·very,3.29,11138
+Q1,human cues,char,9,·is,3.27,159019
+Q1,human cues,char,10,sai,3.25,10448
+Q1,human cues,char,11,said·,3.1,7271
+Q1,human cues,char,12,aid,3.09,12731
+Q1,human cues,char,13,...,2.99,3217
+Q1,human cues,char,14,of·,2.9,180508
+Q1,human cues,char,15,·of·,2.87,180393
+Q1,AI cues,word,1,additionally,5.46,5926
+Q1,AI cues,word,2,stated,5.11,1463
+Q1,AI cues,word,3,these,4.94,31328
+Q1,AI cues,word,4,this,4.43,138488
+Q1,AI cues,word,5,where,4.01,26212
+Q1,AI cues,word,6,while,3.9,51548
+Q1,AI cues,word,7,significant,3.76,36974
+Q1,AI cues,word,8,ve,3.55,10026
+Q1,AI cues,word,9,might,3.44,16399
+Q1,AI cues,word,10,expressed,3.04,1663
+Q1,AI cues,word,11,particularly,3.0,16844
+Q1,AI cues,word,12,within,2.94,11791
+Q1,AI cues,word,13,crucial,2.94,6007
+Q1,AI cues,word,14,while·the,2.93,17646
+Q1,AI cues,word,15,designed·to,2.93,8201
+Q1,AI cues,char,1,'s·,6.23,72288
+Q1,AI cues,char,2,"y,·",5.38,61800
+Q1,AI cues,char,3,"s,·",5.36,137925
+Q1,AI cues,char,4,"e,·",4.72,85433
+Q1,AI cues,char,5,".""·",4.56,7145
+Q1,AI cues,char,6,"d,·",4.25,57765
+Q1,AI cues,char,7,"ly,·",3.77,28026
+Q1,AI cues,char,8,"ly,",3.77,28222
+Q1,AI cues,char,9,"es,",3.7,53689
+Q1,AI cues,char,10,"es,·",3.62,53257
+Q1,AI cues,char,11,",""·",3.27,6908
+Q1,AI cues,char,12,"t,·",3.27,56716
+Q1,AI cues,char,13,e's·,3.0,18035
+Q1,AI cues,char,14,e's,2.96,18099
+Q1,AI cues,char,15,t's·,2.94,32550
+Q2,generate,word,1,it·like,3.33,314
+Q2,generate,word,2,but,2.95,41536
+Q2,generate,word,3,each,2.89,15293
+Q2,generate,word,4,known·for,2.88,544
+Q2,generate,word,5,critics,2.75,357
+Q2,generate,word,6,complex,2.71,9782
+Q2,generate,word,7,not·just,2.62,1629
+Q2,generate,word,8,often,2.6,8998
+Q2,generate,word,9,of,2.41,181104
+Q2,generate,word,10,imagine,2.4,675
+Q2,generate,word,11,our,2.33,7858
+Q2,generate,word,12,ensuring,2.32,2421
+Q2,generate,word,13,but·also,2.29,2552
+Q2,generate,word,14,not·only,2.28,2337
+Q2,generate,word,15,said,2.27,10011
+Q2,generate,char,1,y.·,1.92,58531
+Q2,generate,char,2,ity,1.77,102575
+Q2,generate,char,3,ity·,1.61,84813
+Q2,generate,char,4,s.·,1.61,158880
+Q2,generate,char,5,ensur,1.6,6800
+Q2,generate,char,6,hisp,1.56,830
+Q2,generate,char,7,ensu,1.56,7307
+Q2,generate,char,8,hispe,1.55,732
+Q2,generate,char,9,whisp,1.55,731
+Q2,generate,char,10,·ensu,1.53,6797
+Q2,generate,char,11,gue,1.53,10827
+Q2,generate,char,12,ers·,1.5,55608
+Q2,generate,char,13,mplex,1.49,20860
+Q2,generate,char,14,ty.·,1.49,20054
+Q2,generate,char,15,ick,1.48,12332
+Q2,polish,word,1,we,4.45,15806
+Q2,polish,word,2,this,2.48,138488
+Q2,polish,word,3,strategically,2.46,247
+Q2,polish,word,4,these,2.42,31328
+Q2,polish,word,5,stated,2.29,1463
+Q2,polish,word,6,at,2.29,36986
+Q2,polish,word,7,an,2.06,81265
+Q2,polish,word,8,27,2.05,713
+Q2,polish,word,9,two,2.0,30051
+Q2,polish,word,10,our,1.96,7858
+Q2,polish,word,11,we·demonstrate,1.92,309
+Q2,polish,word,12,st,1.8,712
+Q2,polish,word,13,subject,1.76,1791
+Q2,polish,word,14,all,1.75,18399
+Q2,polish,word,15,our·findings,1.73,117
+Q2,polish,char,1,·—·,3.19,24421
+Q2,polish,char,2,·i·,2.39,28708
+Q2,polish,char,3,we·,1.88,15183
+Q2,polish,char,4,·we·,1.84,13710
+Q2,polish,char,5,".""·",1.53,7145
+Q2,polish,char,6,"e,a",1.42,255
+Q2,polish,char,7,"ly,·",1.41,28026
+Q2,polish,char,8,tated,1.41,2938
+Q2,polish,char,9,ota,1.37,13198
+Q2,polish,char,10,"ly,",1.36,28222
+Q2,polish,char,11,my·,1.34,13744
+Q2,polish,char,12,hos,1.32,14520
+Q2,polish,char,13,"r,·",1.31,60047
+Q2,polish,char,14,"er,",1.26,49010
+Q2,polish,char,15,this·,1.26,137372
+Q2,rewrite,word,1,additionally,2.63,5926
+Q2,rewrite,word,2,tale,2.46,365
+Q2,rewrite,word,3,this,2.41,138488
+Q2,rewrite,word,4,we·introduce,1.93,337
+Q2,rewrite,word,5,eastern,1.85,224
+Q2,rewrite,word,6,who·was,1.8,806
+Q2,rewrite,word,7,craft,1.77,249
+Q2,rewrite,word,8,back·in,1.77,516
+Q2,rewrite,word,9,stated,1.75,1463
+Q2,rewrite,word,10,bright,1.74,369
+Q2,rewrite,word,11,individuals,1.74,1229
+Q2,rewrite,word,12,this·study,1.73,864
+Q2,rewrite,word,13,though,1.72,4511
+Q2,rewrite,word,14,we,1.71,15806
+Q2,rewrite,word,15,utilizing,1.64,2368
+Q2,rewrite,char,1,"ly,",1.78,28222
+Q2,rewrite,char,2,"ly,·",1.72,28026
+Q2,rewrite,char,3,"ally,",1.7,13197
+Q2,rewrite,char,4,"lly,",1.63,13574
+Q2,rewrite,char,5,"lly,·",1.63,13518
+Q2,rewrite,char,6,".""·",1.62,7145
+Q2,rewrite,char,7,"y,·",1.55,61800
+Q2,rewrite,char,8,"re,",1.53,17386
+Q2,rewrite,char,9,"d,·",1.51,57765
+Q2,rewrite,char,10,·en,1.47,75743
+Q2,rewrite,char,11,"o,·",1.47,9575
+Q2,rewrite,char,12,"l,·",1.44,32719
+Q2,rewrite,char,13,"nd,·",1.4,11916
+Q2,rewrite,char,14,·ut,1.4,10042
+Q2,rewrite,char,15,"nd,",1.39,12184
+Q2,scratch,word,1,the·paper,5.76,96986
+Q2,scratch,word,2,paper,5.07,117894
+Q2,scratch,word,3,your,5.01,33692
+Q2,scratch,word,4,the·authors,3.93,81854
+Q2,scratch,word,5,you,3.62,41432
+Q2,scratch,word,6,authors,3.57,82750
+Q2,scratch,word,7,here,3.32,21166
+Q2,scratch,word,8,novel,3.22,72642
+Q2,scratch,word,9,here·are,2.87,10337
+Q2,scratch,word,10,presents,2.83,49202
+Q2,scratch,word,11,paper·presents,2.63,39967
+Q2,scratch,word,12,are·some,2.6,9942
+Q2,scratch,word,13,situation,2.34,13928
+Q2,scratch,word,14,introduces,2.28,38038
+Q2,scratch,word,15,that·you,2.2,12905
+Q2,scratch,char,1,aper·,3.02,116911
+Q2,scratch,char,2,·pape,2.79,118176
+Q2,scratch,char,3,pap,2.79,118556
+Q2,scratch,char,4,pape,2.79,118450
+Q2,scratch,char,5,paper,2.79,118442
+Q2,scratch,char,6,·pap,2.79,118256
+Q2,scratch,char,7,aper,2.78,118887
+Q2,scratch,char,8,your,2.71,34324
+Q2,scratch,char,9,·your,2.69,34235
+Q2,scratch,char,10,your·,2.67,33697
+Q2,scratch,char,11,per·,2.66,121122
+Q2,scratch,char,12,ape,2.59,121725
+Q2,scratch,char,13,s:·,2.2,69321
+Q2,scratch,char,14,ou·,2.04,39800
+Q2,scratch,char,15,you·,2.04,39482
+Q3,claude,word,1,the·key,4.8,19082
+Q3,claude,word,2,this·paper,4.05,72523
+Q3,claude,word,3,when,3.93,31460
+Q3,claude,word,4,approaches,3.59,14840
+Q3,claude,word,5,technical,3.52,17297
+Q3,claude,word,6,strengths·the,3.41,12661
+Q3,claude,word,7,key,3.37,31987
+Q3,claude,word,8,what,2.92,17002
+Q3,claude,word,9,strengths,2.78,43387
+Q3,claude,word,10,an·important,2.76,8757
+Q3,claude,word,11,rather·than,2.7,8934
+Q3,claude,word,12,makes·several,2.69,4778
+Q3,claude,word,13,through,2.56,29547
+Q3,claude,word,14,our,2.54,7858
+Q3,claude,word,15,while,2.51,51548
+Q3,claude,char,1,·—·,4.42,24421
+Q3,claude,char,2,2)·,2.29,10004
+Q3,claude,char,3,·key·,2.13,31333
+Q3,claude,char,4,key·,2.12,31722
+Q3,claude,char,5,1)·,2.09,10136
+Q3,claude,char,6,hs:·,2.08,29248
+Q3,claude,char,7,ths:·,2.07,29220
+Q3,claude,char,8,oache,1.99,15291
+Q3,claude,char,9,aches,1.96,15469
+Q3,claude,char,10,hs:,1.92,30505
+Q3,claude,char,11,ths:,1.91,30477
+Q3,claude,char,12,gths:,1.9,30425
+Q3,claude,char,13,·key,1.89,32715
+Q3,claude,char,14,key,1.86,33343
+Q3,claude,char,15,ical·,1.86,89803
+Q3,deepseek,word,1,if,4.16,27662
+Q3,deepseek,word,2,here,3.91,21166
+Q3,deepseek,word,3,or,3.17,51509
+Q3,deepseek,word,4,alright·let,3.05,309
+Q3,deepseek,word,5,here·how,2.77,827
+Q3,deepseek,word,6,nta,2.68,5986
+Q3,deepseek,word,7,key·points,2.66,905
+Q3,deepseek,word,8,that·said,2.65,840
+Q3,deepseek,word,9,alright,2.6,391
+Q3,deepseek,word,10,this·down,2.43,354
+Q3,deepseek,word,11,understand·whether,2.41,257
+Q3,deepseek,word,12,break·this,2.41,384
+Q3,deepseek,word,13,we·introduce,2.34,337
+Q3,deepseek,word,14,may,2.34,14719
+Q3,deepseek,word,15,nta·for,2.22,640
+Q3,deepseek,char,1,·—·,15.15,24421
+Q3,deepseek,char,2,).·,3.56,30952
+Q3,deepseek,char,3,·2.·,3.45,2161
+Q3,deepseek,char,4,·2.,3.21,3347
+Q3,deepseek,char,5,·1.·,3.14,2968
+Q3,deepseek,char,6,·&·,3.13,2993
+Q3,deepseek,char,7,·(e,2.98,10980
+Q3,deepseek,char,8,2.·,2.86,3258
+Q3,deepseek,char,9,1.·,2.86,4089
+Q3,deepseek,char,10,·1.,2.82,4233
+Q3,deepseek,char,11,·(a,2.42,11929
+Q3,deepseek,char,12,·3.·,2.22,853
+Q3,deepseek,char,13,(e.g.,2.06,4586
+Q3,deepseek,char,14,·(e.g,2.06,4597
+Q3,deepseek,char,15,·(e.,2.06,4604
+Q3,gemini,word,1,this·paper,12.85,72523
+Q3,gemini,word,2,this,5.08,138488
+Q3,gemini,word,3,the·core,4.13,9902
+Q3,gemini,word,4,core,3.82,11034
+Q3,gemini,word,5,core·idea,3.78,7317
+Q3,gemini,word,6,paper·studies,3.64,3859
+Q3,gemini,word,7,paper·proposes,3.28,29628
+Q3,gemini,word,8,even,3.2,17672
+Q3,gemini,word,9,idea,2.92,21902
+Q3,gemini,word,10,yta·while,2.85,693
+Q3,gemini,word,11,experiments·on,2.74,11778
+Q3,gemini,word,12,valuable,2.7,9430
+Q3,gemini,word,13,valuable·contribution,2.63,2841
+Q3,gemini,word,14,interesting,2.56,20956
+Q3,gemini,word,15,strengths·lie,2.52,1453
+Q3,gemini,char,1,thi,2.84,150283
+Q3,gemini,char,2,·thi,2.81,143356
+Q3,gemini,char,3,his,2.78,145718
+Q3,gemini,char,4,his·,2.71,142943
+Q3,gemini,char,5,·this,2.67,138044
+Q3,gemini,char,6,this,2.66,138725
+Q3,gemini,char,7,this·,2.55,137372
+Q3,gemini,char,8,ta.·,2.55,12889
+Q3,gemini,char,9,ta.,2.54,12938
+Q3,gemini,char,10,'s·,2.38,72288
+Q3,gemini,char,11,a.·,2.37,20019
+Q3,gemini,char,12,nta.·,2.29,1731
+Q3,gemini,char,13,nta.,2.29,1736
+Q3,gemini,char,14,·nta.,2.29,1694
+Q3,gemini,char,15,·core,2.25,11401
+Q3,gpt_4o,word,1,the·paper,6.81,96986
+Q3,gpt_4o,word,2,paper·titled,6.38,6860
+Q3,gpt_4o,word,3,titled,5.84,7433
+Q3,gpt_4o,word,4,in,4.12,160837
+Q3,gpt_4o,word,5,by,3.88,86922
+Q3,gpt_4o,word,6,an·innovative,3.58,3450
+Q3,gpt_4o,word,7,it·understandable,3.45,6100
+Q3,gpt_4o,word,8,the·study,3.3,2470
+Q3,gpt_4o,word,9,it·important,3.2,4745
+Q3,gpt_4o,word,10,it,3.0,88586
+Q3,gpt_4o,word,11,presents,2.94,49202
+Q3,gpt_4o,word,12,an,2.91,81265
+Q3,gpt_4o,word,13,originality·and,2.84,1738
+Q3,gpt_4o,word,14,traditional,2.63,11075
+Q3,gpt_4o,word,15,points·the,2.6,3283
+Q3,gpt_4o,char,1,itled,3.41,8144
+Q3,gpt_4o,char,2,tled·,3.29,8397
+Q3,gpt_4o,char,3,tled,3.21,8562
+Q3,gpt_4o,char,4,itle,2.89,9340
+Q3,gpt_4o,char,5,title,2.89,9279
+Q3,gpt_4o,char,6,titl,2.89,9283
+Q3,gpt_4o,char,7,·titl,2.88,8409
+Q3,gpt_4o,char,8,·tit,2.79,8619
+Q3,gpt_4o,char,9,·in·,2.48,159882
+Q3,gpt_4o,char,10,itl,2.35,12374
+Q3,gpt_4o,char,11,by·,2.31,88286
+Q3,gpt_4o,char,12,·by,2.24,86953
+Q3,gpt_4o,char,13,·by·,2.23,86038
+Q3,gpt_4o,char,14,aim,2.18,31832
+Q3,gpt_4o,char,15,·aim,2.15,16177
+Q3,llama,word,1,paper·proposes,4.65,29628
+Q3,llama,word,2,proposes·novel,4.47,10377
+Q3,llama,word,3,show·that,4.24,15666
+Q3,llama,word,4,also,4.22,47844
+Q3,llama,word,5,this·paper,4.0,72523
+Q3,llama,word,6,it·essential,3.96,1146
+Q3,llama,word,7,presents·well,3.92,2258
+Q3,llama,word,8,essential·to,3.88,1216
+Q3,llama,word,9,proposes,3.86,35500
+Q3,llama,word,10,firstly,3.7,4339
+Q3,llama,word,11,it·not,3.38,4344
+Q3,llama,word,12,thorough,3.32,21722
+Q3,llama,word,13,the·authors,3.3,81854
+Q3,llama,word,14,authors,3.29,82750
+Q3,llama,word,15,thorough·analysis,3.29,5526
+Q3,llama,char,1,also·,2.75,46909
+Q3,llama,char,2,lso·,2.75,46911
+Q3,llama,char,3,·also,2.72,47787
+Q3,llama,char,4,·als,2.72,47850
+Q3,llama,char,5,also,2.7,48026
+Q3,llama,char,6,lso,2.68,48352
+Q3,llama,char,7,poses,2.33,36681
+Q3,llama,char,8,thor,2.32,92741
+Q3,llama,char,9,so·,2.31,57630
+Q3,llama,char,10,als,2.3,60559
+Q3,llama,char,11,oses·,2.27,36977
+Q3,llama,char,12,oses,2.27,37536
+Q3,llama,char,13,rstl,2.23,4342
+Q3,llama,char,14,rstly,2.23,4342
+Q3,llama,char,15,irstl,2.23,4342
+Q3,qwen,word,1,the·paper,7.93,96986
+Q3,qwen,word,2,summary·of,6.22,5714
+Q3,qwen,word,3,summary,4.98,10003
+Q3,qwen,word,4,it·important,4.94,4745
+Q3,qwen,word,5,important·to,4.93,5964
+Q3,qwen,word,6,this·can,4.82,2327
+Q3,qwen,word,7,paper·introduces,4.61,29793
+Q3,qwen,word,8,paper·the,4.55,4962
+Q3,qwen,word,9,strengths·originality,4.38,5121
+Q3,qwen,word,10,is·significant,4.28,8107
+Q3,qwen,word,11,points·to,4.23,2973
+Q3,qwen,word,12,few·points,4.14,1989
+Q3,qwen,word,13,originality·the,4.13,10121
+Q3,qwen,word,14,and,3.61,187754
+Q3,qwen,word,15,introduces·novel,3.43,11664
+Q3,qwen,char,1,mary·,3.02,11873
+Q3,qwen,char,2,mmary,2.94,10026
+Q3,qwen,char,3,on:,2.65,20793
+Q3,qwen,char,4,ion:,2.64,20366
+Q3,qwen,char,5,ummar,2.64,11240
+Q3,qwen,char,6,umma,2.63,11377
+Q3,qwen,char,7,summa,2.62,11362
+Q3,qwen,char,8,·and·,2.6,187557
+Q3,qwen,char,9,·and,2.58,187730
+Q3,qwen,char,10,mmar,2.58,11554
+Q3,qwen,char,11,n:·,2.55,22294
+Q3,qwen,char,12,and·,2.55,188204
+Q3,qwen,char,13,on:·,2.52,20680
+Q3,qwen,char,14,ion:·,2.51,20280
+Q3,qwen,char,15,mary,2.46,14300
