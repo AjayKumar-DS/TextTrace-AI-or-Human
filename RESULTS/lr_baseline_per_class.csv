@@ -1,0 +1,250 @@
+class,n,precision,recall,f1,version,question,eval_set
+ai,29337,0.9916,0.9895,0.9905,raw,Q1 is it AI,B-val
+human,12230,0.9749,0.9799,0.9774,raw,Q1 is it AI,B-val
+task=generate,708,,0.9887,,raw,Q1 is it AI,B-val
+task=human,12230,,0.9799,,raw,Q1 is it AI,B-val
+task=polish,653,,0.8729,,raw,Q1 is it AI,B-val
+task=rewrite,733,,0.9086,,raw,Q1 is it AI,B-val
+task=scratch,27243,,0.9945,,raw,Q1 is it AI,B-val
+generate,708,0.8835,0.9209,0.9018,raw,Q2 which task,B-val
+polish,653,0.514,0.5329,0.5233,raw,Q2 which task,B-val
+rewrite,733,0.5792,0.5539,0.5662,raw,Q2 which task,B-val
+scratch,27243,0.9993,0.9985,0.9989,raw,Q2 which task,B-val
+claude,5695,0.9867,0.9781,0.9824,raw,Q3 which model,B-val
+deepseek,1362,0.7687,0.942,0.8466,raw,Q3 which model,B-val
+gemini,5644,0.9682,0.9649,0.9665,raw,Q3 which model,B-val
+gpt_4o,5720,0.9427,0.9234,0.933,raw,Q3 which model,B-val
+llama,5254,0.9766,0.9774,0.977,raw,Q3 which model,B-val
+qwen,5662,0.9455,0.9246,0.9349,raw,Q3 which model,B-val
+ai,29468,0.9913,0.9886,0.9899,raw,Q1 is it AI,B-test
+human,12196,0.9725,0.9789,0.9757,raw,Q1 is it AI,B-test
+task=generate,721,,0.982,,raw,Q1 is it AI,B-test
+task=human,12196,,0.9789,,raw,Q1 is it AI,B-test
+task=polish,733,,0.8799,,raw,Q1 is it AI,B-test
+task=rewrite,683,,0.9019,,raw,Q1 is it AI,B-test
+task=scratch,27331,,0.9938,,raw,Q1 is it AI,B-test
+generate,721,0.867,0.9223,0.8938,raw,Q2 which task,B-test
+polish,733,0.543,0.5171,0.5297,raw,Q2 which task,B-test
+rewrite,683,0.5079,0.5154,0.5116,raw,Q2 which task,B-test
+scratch,27331,0.9995,0.9988,0.9991,raw,Q2 which task,B-test
+claude,5701,0.9885,0.979,0.9837,raw,Q3 which model,B-test
+deepseek,1434,0.7814,0.94,0.8534,raw,Q3 which model,B-test
+gemini,5671,0.9671,0.9642,0.9657,raw,Q3 which model,B-test
+gpt_4o,5713,0.9401,0.9209,0.9304,raw,Q3 which model,B-test
+llama,5262,0.9731,0.9749,0.974,raw,Q3 which model,B-test
+qwen,5687,0.9387,0.9202,0.9293,raw,Q3 which model,B-test
+ai,21297,0.9968,0.9947,0.9958,raw,Q1 is it AI,B-test PEER
+human,4270,0.9738,0.9843,0.979,raw,Q1 is it AI,B-test PEER
+task=human,4270,,0.9843,,raw,Q1 is it AI,B-test PEER
+task=scratch,21297,,0.9947,,raw,Q1 is it AI,B-test PEER
+scratch,21297,1.0,0.9999,1.0,raw,Q2 which task,B-test PEER
+claude,4263,0.9988,0.9953,0.9971,raw,Q3 which model,B-test PEER
+gemini,4265,0.9845,0.9852,0.9849,raw,Q3 which model,B-test PEER
+gpt_4o,4270,0.9824,0.9785,0.9804,raw,Q3 which model,B-test PEER
+llama,4256,0.9764,0.9838,0.9801,raw,Q3 which model,B-test PEER
+qwen,4243,0.9708,0.9701,0.9704,raw,Q3 which model,B-test PEER
+ai,6034,0.9972,0.9907,0.9939,raw,Q1 is it AI,B-test ELEPHANT
+human,1006,0.9464,0.9831,0.9644,raw,Q1 is it AI,B-test ELEPHANT
+task=human,1006,,0.9831,,raw,Q1 is it AI,B-test ELEPHANT
+task=scratch,6034,,0.9907,,raw,Q1 is it AI,B-test ELEPHANT
+scratch,6034,1.0,0.9947,0.9973,raw,Q2 which task,B-test ELEPHANT
+claude,1004,0.99,0.989,0.9895,raw,Q3 which model,B-test ELEPHANT
+deepseek,1006,0.9833,0.995,0.9891,raw,Q3 which model,B-test ELEPHANT
+gemini,1006,0.9841,0.9841,0.9841,raw,Q3 which model,B-test ELEPHANT
+gpt_4o,1006,0.9181,0.9026,0.9103,raw,Q3 which model,B-test ELEPHANT
+llama,1006,0.9593,0.9374,0.9482,raw,Q3 which model,B-test ELEPHANT
+qwen,1006,0.9188,0.9453,0.9319,raw,Q3 which model,B-test ELEPHANT
+ai,2137,0.9192,0.9214,0.9203,raw,Q1 is it AI,B-test DIG
+human,6920,0.9757,0.975,0.9754,raw,Q1 is it AI,B-test DIG
+task=generate,721,,0.982,,raw,Q1 is it AI,B-test DIG
+task=human,6920,,0.975,,raw,Q1 is it AI,B-test DIG
+task=polish,733,,0.8799,,raw,Q1 is it AI,B-test DIG
+task=rewrite,683,,0.9019,,raw,Q1 is it AI,B-test DIG
+generate,721,0.8831,0.9223,0.9023,raw,Q2 which task,B-test DIG
+polish,733,0.5493,0.5171,0.5327,raw,Q2 which task,B-test DIG
+rewrite,683,0.5169,0.5154,0.5161,raw,Q2 which task,B-test DIG
+claude,434,0.8734,0.7949,0.8323,raw,Q3 which model,B-test DIG
+deepseek,428,0.4908,0.8107,0.6115,raw,Q3 which model,B-test DIG
+gemini,400,0.7263,0.69,0.7077,raw,Q3 which model,B-test DIG
+gpt_4o,437,0.4944,0.4005,0.4425,raw,Q3 which model,B-test DIG
+qwen,438,0.5533,0.379,0.4499,raw,Q3 which model,B-test DIG
+ai,14379,0.9952,0.9324,0.9628,raw,Q1 is it AI,SIG
+human,2996,0.751,0.9783,0.8497,raw,Q1 is it AI,SIG
+task=generate,4914,,0.9807,,raw,Q1 is it AI,SIG
+task=human,2996,,0.9783,,raw,Q1 is it AI,SIG
+task=polish,4705,,0.8986,,raw,Q1 is it AI,SIG
+task=rewrite,4760,,0.916,,raw,Q1 is it AI,SIG
+generate,4914,0.9089,0.9111,0.91,raw,Q2 which task,SIG
+polish,4705,0.5519,0.5333,0.5424,raw,Q2 which task,SIG
+rewrite,4760,0.5627,0.5702,0.5664,raw,Q2 which task,SIG
+claude,2928,0.8468,0.7722,0.8078,raw,Q3 which model,SIG
+deepseek,2873,0.4717,0.8187,0.5985,raw,Q3 which model,SIG
+gemini,2817,0.7249,0.6688,0.6957,raw,Q3 which model,SIG
+gpt_4o,2938,0.4851,0.3816,0.4271,raw,Q3 which model,SIG
+qwen,2823,0.5535,0.3539,0.4317,raw,Q3 which model,SIG
+ai,29337,0.9908,0.9886,0.9897,clean,Q1 is it AI,B-val
+human,12230,0.9729,0.978,0.9755,clean,Q1 is it AI,B-val
+task=generate,708,,0.9859,,clean,Q1 is it AI,B-val
+task=human,12230,,0.978,,clean,Q1 is it AI,B-val
+task=polish,653,,0.8668,,clean,Q1 is it AI,B-val
+task=rewrite,733,,0.895,,clean,Q1 is it AI,B-val
+task=scratch,27243,,0.9942,,clean,Q1 is it AI,B-val
+generate,708,0.8609,0.9181,0.8886,clean,Q2 which task,B-val
+polish,653,0.5102,0.5375,0.5235,clean,Q2 which task,B-val
+rewrite,733,0.5793,0.543,0.5606,clean,Q2 which task,B-val
+scratch,27243,0.9993,0.998,0.9987,clean,Q2 which task,B-val
+claude,5695,0.9853,0.9645,0.9748,clean,Q3 which model,B-val
+deepseek,1362,0.6786,0.9288,0.7843,clean,Q3 which model,B-val
+gemini,5644,0.9669,0.9538,0.9603,clean,Q3 which model,B-val
+gpt_4o,5720,0.9396,0.9103,0.9247,clean,Q3 which model,B-val
+llama,5254,0.9772,0.9726,0.9749,clean,Q3 which model,B-val
+qwen,5662,0.9376,0.9207,0.9291,clean,Q3 which model,B-val
+ai,29468,0.9903,0.9872,0.9888,clean,Q1 is it AI,B-test
+human,12196,0.9694,0.9766,0.973,clean,Q1 is it AI,B-test
+task=generate,721,,0.9834,,clean,Q1 is it AI,B-test
+task=human,12196,,0.9766,,clean,Q1 is it AI,B-test
+task=polish,733,,0.8745,,clean,Q1 is it AI,B-test
+task=rewrite,683,,0.9063,,clean,Q1 is it AI,B-test
+task=scratch,27331,,0.9924,,clean,Q1 is it AI,B-test
+generate,721,0.8509,0.9182,0.8833,clean,Q2 which task,B-test
+polish,733,0.5401,0.5143,0.5269,clean,Q2 which task,B-test
+rewrite,683,0.5036,0.5183,0.5108,clean,Q2 which task,B-test
+scratch,27331,0.9996,0.9981,0.9989,clean,Q2 which task,B-test
+claude,5701,0.9858,0.9646,0.9751,clean,Q3 which model,B-test
+deepseek,1434,0.6799,0.9226,0.7828,clean,Q3 which model,B-test
+gemini,5671,0.9644,0.9499,0.9571,clean,Q3 which model,B-test
+gpt_4o,5713,0.9395,0.9137,0.9264,clean,Q3 which model,B-test
+llama,5262,0.9724,0.9696,0.971,clean,Q3 which model,B-test
+qwen,5687,0.9356,0.9138,0.9246,clean,Q3 which model,B-test
+ai,21297,0.9966,0.994,0.9953,clean,Q1 is it AI,B-test PEER
+human,4270,0.9704,0.9831,0.9767,clean,Q1 is it AI,B-test PEER
+task=human,4270,,0.9831,,clean,Q1 is it AI,B-test PEER
+task=scratch,21297,,0.994,,clean,Q1 is it AI,B-test PEER
+scratch,21297,1.0,0.9998,0.9999,clean,Q2 which task,B-test PEER
+claude,4263,0.9976,0.993,0.9953,clean,Q3 which model,B-test PEER
+gemini,4265,0.9817,0.9817,0.9817,clean,Q3 which model,B-test PEER
+gpt_4o,4270,0.9812,0.9801,0.9807,clean,Q3 which model,B-test PEER
+llama,4256,0.9773,0.9814,0.9794,clean,Q3 which model,B-test PEER
+qwen,4243,0.9661,0.9675,0.9668,clean,Q3 which model,B-test PEER
+ai,6034,0.997,0.9867,0.9918,clean,Q1 is it AI,B-test ELEPHANT
+human,1006,0.9251,0.9821,0.9527,clean,Q1 is it AI,B-test ELEPHANT
+task=human,1006,,0.9821,,clean,Q1 is it AI,B-test ELEPHANT
+task=scratch,6034,,0.9867,,clean,Q1 is it AI,B-test ELEPHANT
+scratch,6034,1.0,0.9922,0.9961,clean,Q2 which task,B-test ELEPHANT
+claude,1004,0.9799,0.9711,0.9755,clean,Q3 which model,B-test ELEPHANT
+deepseek,1006,0.9249,0.992,0.9573,clean,Q3 which model,B-test ELEPHANT
+gemini,1006,0.9815,0.9503,0.9657,clean,Q3 which model,B-test ELEPHANT
+gpt_4o,1006,0.912,0.8857,0.8986,clean,Q3 which model,B-test ELEPHANT
+llama,1006,0.9507,0.9195,0.9348,clean,Q3 which model,B-test ELEPHANT
+qwen,1006,0.9093,0.9364,0.9226,clean,Q3 which model,B-test ELEPHANT
+ai,2137,0.9099,0.9214,0.9156,clean,Q1 is it AI,B-test DIG
+human,6920,0.9756,0.9718,0.9737,clean,Q1 is it AI,B-test DIG
+task=generate,721,,0.9834,,clean,Q1 is it AI,B-test DIG
+task=human,6920,,0.9718,,clean,Q1 is it AI,B-test DIG
+task=polish,733,,0.8745,,clean,Q1 is it AI,B-test DIG
+task=rewrite,683,,0.9063,,clean,Q1 is it AI,B-test DIG
+generate,721,0.8768,0.9182,0.897,clean,Q2 which task,B-test DIG
+polish,733,0.5472,0.5143,0.5302,clean,Q2 which task,B-test DIG
+rewrite,683,0.5183,0.5183,0.5183,clean,Q2 which task,B-test DIG
+claude,434,0.8559,0.6705,0.7519,clean,Q3 which model,B-test DIG
+deepseek,428,0.3753,0.7593,0.5023,clean,Q3 which model,B-test DIG
+gemini,400,0.7032,0.61,0.6533,clean,Q3 which model,B-test DIG
+gpt_4o,437,0.4586,0.3295,0.3835,clean,Q3 which model,B-test DIG
+qwen,438,0.5556,0.3425,0.4237,clean,Q3 which model,B-test DIG
+ai,14379,0.9938,0.9275,0.9595,clean,Q1 is it AI,SIG
+human,2996,0.7363,0.9723,0.838,clean,Q1 is it AI,SIG
+task=generate,4914,,0.9784,,clean,Q1 is it AI,SIG
+task=human,2996,,0.9723,,clean,Q1 is it AI,SIG
+task=polish,4705,,0.8931,,clean,Q1 is it AI,SIG
+task=rewrite,4760,,0.9088,,clean,Q1 is it AI,SIG
+generate,4914,0.8986,0.8962,0.8974,clean,Q2 which task,SIG
+polish,4705,0.5406,0.5226,0.5314,clean,Q2 which task,SIG
+rewrite,4760,0.5509,0.5607,0.5558,clean,Q2 which task,SIG
+claude,2928,0.8217,0.6691,0.7376,clean,Q3 which model,SIG
+deepseek,2873,0.3727,0.7581,0.4997,clean,Q3 which model,SIG
+gemini,2817,0.7013,0.5918,0.6419,clean,Q3 which model,SIG
+gpt_4o,2938,0.4619,0.3346,0.3881,clean,Q3 which model,SIG
+qwen,2823,0.547,0.3174,0.4017,clean,Q3 which model,SIG
+ai,29337,0.991,0.9889,0.99,with_markdown,Q1 is it AI,B-val
+human,12230,0.9735,0.9786,0.976,with_markdown,Q1 is it AI,B-val
+task=generate,708,,0.9873,,with_markdown,Q1 is it AI,B-val
+task=human,12230,,0.9786,,with_markdown,Q1 is it AI,B-val
+task=polish,653,,0.8668,,with_markdown,Q1 is it AI,B-val
+task=rewrite,733,,0.895,,with_markdown,Q1 is it AI,B-val
+task=scratch,27243,,0.9944,,with_markdown,Q1 is it AI,B-val
+generate,708,0.8703,0.9195,0.8942,with_markdown,Q2 which task,B-val
+polish,653,0.5204,0.5467,0.5332,with_markdown,Q2 which task,B-val
+rewrite,733,0.578,0.5457,0.5614,with_markdown,Q2 which task,B-val
+scratch,27243,0.9994,0.9982,0.9988,with_markdown,Q2 which task,B-val
+claude,5695,0.9877,0.9703,0.9789,with_markdown,Q3 which model,B-val
+deepseek,1362,0.7085,0.9332,0.8054,with_markdown,Q3 which model,B-val
+gemini,5644,0.9684,0.9623,0.9653,with_markdown,Q3 which model,B-val
+gpt_4o,5720,0.9439,0.9201,0.9318,with_markdown,Q3 which model,B-val
+llama,5254,0.9766,0.9777,0.9772,with_markdown,Q3 which model,B-val
+qwen,5662,0.9479,0.9214,0.9344,with_markdown,Q3 which model,B-val
+ai,29468,0.9905,0.9881,0.9893,with_markdown,Q1 is it AI,B-test
+human,12196,0.9713,0.9772,0.9742,with_markdown,Q1 is it AI,B-test
+task=generate,721,,0.9834,,with_markdown,Q1 is it AI,B-test
+task=human,12196,,0.9772,,with_markdown,Q1 is it AI,B-test
+task=polish,733,,0.8745,,with_markdown,Q1 is it AI,B-test
+task=rewrite,683,,0.9048,,with_markdown,Q1 is it AI,B-test
+task=scratch,27331,,0.9933,,with_markdown,Q1 is it AI,B-test
+generate,721,0.8614,0.9223,0.8908,with_markdown,Q2 which task,B-test
+polish,733,0.537,0.5143,0.5254,with_markdown,Q2 which task,B-test
+rewrite,683,0.5043,0.5139,0.5091,with_markdown,Q2 which task,B-test
+scratch,27331,0.9997,0.9985,0.9991,with_markdown,Q2 which task,B-test
+claude,5701,0.988,0.9712,0.9796,with_markdown,Q3 which model,B-test
+deepseek,1434,0.7178,0.9261,0.8088,with_markdown,Q3 which model,B-test
+gemini,5671,0.967,0.9596,0.9633,with_markdown,Q3 which model,B-test
+gpt_4o,5713,0.9405,0.9165,0.9284,with_markdown,Q3 which model,B-test
+llama,5262,0.9736,0.9759,0.9748,with_markdown,Q3 which model,B-test
+qwen,5687,0.9417,0.9182,0.9298,with_markdown,Q3 which model,B-test
+ai,21297,0.9968,0.9943,0.9955,with_markdown,Q1 is it AI,B-test PEER
+human,4270,0.9718,0.9838,0.9778,with_markdown,Q1 is it AI,B-test PEER
+task=human,4270,,0.9838,,with_markdown,Q1 is it AI,B-test PEER
+task=scratch,21297,,0.9943,,with_markdown,Q1 is it AI,B-test PEER
+scratch,21297,1.0,0.9998,0.9999,with_markdown,Q2 which task,B-test PEER
+claude,4263,0.9986,0.9955,0.9971,with_markdown,Q3 which model,B-test PEER
+gemini,4265,0.9848,0.985,0.9849,with_markdown,Q3 which model,B-test PEER
+gpt_4o,4270,0.9835,0.9792,0.9813,with_markdown,Q3 which model,B-test PEER
+llama,4256,0.9767,0.9845,0.9806,with_markdown,Q3 which model,B-test PEER
+qwen,4243,0.971,0.9703,0.9706,with_markdown,Q3 which model,B-test PEER
+ai,6034,0.9975,0.9899,0.9937,with_markdown,Q1 is it AI,B-test ELEPHANT
+human,1006,0.942,0.9851,0.9631,with_markdown,Q1 is it AI,B-test ELEPHANT
+task=human,1006,,0.9851,,with_markdown,Q1 is it AI,B-test ELEPHANT
+task=scratch,6034,,0.9899,,with_markdown,Q1 is it AI,B-test ELEPHANT
+scratch,6034,1.0,0.994,0.997,with_markdown,Q2 which task,B-test ELEPHANT
+claude,1004,0.988,0.9861,0.987,with_markdown,Q3 which model,B-test ELEPHANT
+deepseek,1006,0.9833,0.996,0.9896,with_markdown,Q3 which model,B-test ELEPHANT
+gemini,1006,0.9842,0.9881,0.9861,with_markdown,Q3 which model,B-test ELEPHANT
+gpt_4o,1006,0.9197,0.8996,0.9095,with_markdown,Q3 which model,B-test ELEPHANT
+llama,1006,0.9604,0.9394,0.9497,with_markdown,Q3 which model,B-test ELEPHANT
+qwen,1006,0.9198,0.9463,0.9329,with_markdown,Q3 which model,B-test ELEPHANT
+ai,2137,0.9103,0.9209,0.9156,with_markdown,Q1 is it AI,B-test DIG
+human,6920,0.9755,0.972,0.9737,with_markdown,Q1 is it AI,B-test DIG
+task=generate,721,,0.9834,,with_markdown,Q1 is it AI,B-test DIG
+task=human,6920,,0.972,,with_markdown,Q1 is it AI,B-test DIG
+task=polish,733,,0.8745,,with_markdown,Q1 is it AI,B-test DIG
+task=rewrite,683,,0.9048,,with_markdown,Q1 is it AI,B-test DIG
+generate,721,0.8796,0.9223,0.9005,with_markdown,Q2 which task,B-test DIG
+polish,733,0.5432,0.5143,0.5284,with_markdown,Q2 which task,B-test DIG
+rewrite,683,0.5169,0.5139,0.5154,with_markdown,Q2 which task,B-test DIG
+claude,434,0.8608,0.6982,0.771,with_markdown,Q3 which model,B-test DIG
+deepseek,428,0.3923,0.7617,0.5179,with_markdown,Q3 which model,B-test DIG
+gemini,400,0.7017,0.6175,0.6569,with_markdown,Q3 which model,B-test DIG
+gpt_4o,437,0.4518,0.3432,0.3901,with_markdown,Q3 which model,B-test DIG
+qwen,438,0.5667,0.3493,0.4322,with_markdown,Q3 which model,B-test DIG
+ai,14379,0.9941,0.9282,0.96,with_markdown,Q1 is it AI,SIG
+human,2996,0.7385,0.9736,0.8399,with_markdown,Q1 is it AI,SIG
+task=generate,4914,,0.9792,,with_markdown,Q1 is it AI,SIG
+task=human,2996,,0.9736,,with_markdown,Q1 is it AI,SIG
+task=polish,4705,,0.8933,,with_markdown,Q1 is it AI,SIG
+task=rewrite,4760,,0.9099,,with_markdown,Q1 is it AI,SIG
+generate,4914,0.9015,0.9015,0.9015,with_markdown,Q2 which task,SIG
+polish,4705,0.5417,0.5207,0.531,with_markdown,Q2 which task,SIG
+rewrite,4760,0.5516,0.5637,0.5576,with_markdown,Q2 which task,SIG
+claude,2928,0.844,0.6964,0.7631,with_markdown,Q3 which model,SIG
+deepseek,2873,0.3832,0.7675,0.5112,with_markdown,Q3 which model,SIG
+gemini,2817,0.7069,0.6035,0.6511,with_markdown,Q3 which model,SIG
+gpt_4o,2938,0.4679,0.3468,0.3984,with_markdown,Q3 which model,SIG
+qwen,2823,0.5506,0.316,0.4015,with_markdown,Q3 which model,SIG

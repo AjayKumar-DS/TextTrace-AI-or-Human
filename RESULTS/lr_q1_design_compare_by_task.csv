@@ -1,0 +1,13 @@
+version,design,eval_set,human,scratch,generate,polish,rewrite
+clean,A 3-class merged,B-test,0.979,0.994,0.949,0.888,0.914
+clean,B direct binary,B-test,0.986,0.993,0.917,0.583,0.611
+clean,C 5-class merged,B-test,0.977,0.993,0.985,0.872,0.906
+clean,A 3-class merged,SIG,0.977,,0.944,0.907,0.915
+clean,B direct binary,SIG,0.993,,0.898,0.582,0.612
+clean,C 5-class merged,SIG,0.972,,0.979,0.893,0.91
+raw,A 3-class merged,B-test,0.98,0.994,0.939,0.891,0.915
+raw,B direct binary,B-test,0.99,0.995,0.925,0.662,0.659
+raw,C 5-class merged,B-test,0.979,0.994,0.983,0.877,0.905
+raw,A 3-class merged,SIG,0.98,,0.933,0.911,0.924
+raw,B direct binary,SIG,0.995,,0.911,0.657,0.685
+raw,C 5-class merged,SIG,0.979,,0.981,0.9,0.916

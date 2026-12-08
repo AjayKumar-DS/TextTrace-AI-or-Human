@@ -1,0 +1,41 @@
+version,question,design,eval_set,n,accuracy,macroF1
+clean,Q1 is it AI,A 3-class merged,B-val,41567,0.986,0.983
+clean,Q1 is it AI,B direct binary,B-val,41567,0.977,0.973
+clean,Q1 is it AI,C 5-class merged,B-val,41567,0.985,0.982
+clean,Q2 which task,C 5-class,B-val,29337,0.975,0.745
+clean,Q3 which model,6-class AI only,B-val,29337,0.943,0.924
+clean,Q1 is it AI,A 3-class merged,B-test,41664,0.985,0.982
+clean,Q1 is it AI,B direct binary,B-test,41664,0.976,0.971
+clean,Q1 is it AI,C 5-class merged,B-test,41664,0.984,0.981
+clean,Q2 which task,C 5-class,B-test,29468,0.973,0.728
+clean,Q3 which model,6-class AI only,B-test,29468,0.941,0.923
+clean,Q1 is it AI,A 3-class merged,B-test DIG,9057,0.961,0.946
+clean,Q1 is it AI,B direct binary,B-test DIG,9057,0.924,0.883
+clean,Q1 is it AI,C 5-class merged,B-test DIG,9057,0.96,0.944
+clean,Q2 which task,C 5-class,B-test DIG,2137,0.65,0.646
+clean,Q3 which model,6-class AI only,B-test DIG,2137,0.538,0.541
+clean,Q1 is it AI,A 3-class merged,SIG,17375,0.932,0.894
+clean,Q1 is it AI,B direct binary,SIG,17375,0.751,0.701
+clean,Q1 is it AI,C 5-class merged,SIG,17375,0.936,0.9
+clean,Q2 which task,C 5-class,SIG,14379,0.662,0.661
+clean,Q3 which model,6-class AI only,SIG,14379,0.536,0.536
+raw,Q1 is it AI,A 3-class merged,B-val,41567,0.986,0.983
+raw,Q1 is it AI,B direct binary,B-val,41567,0.982,0.979
+raw,Q1 is it AI,C 5-class merged,B-val,41567,0.987,0.984
+raw,Q2 which task,C 5-class,B-val,29337,0.975,0.749
+raw,Q3 which model,6-class AI only,B-val,29337,0.953,0.94
+raw,Q1 is it AI,A 3-class merged,B-test,41664,0.986,0.983
+raw,Q1 is it AI,B direct binary,B-test,41664,0.981,0.977
+raw,Q1 is it AI,C 5-class merged,B-test,41664,0.986,0.983
+raw,Q2 which task,C 5-class,B-test,29468,0.974,0.734
+raw,Q3 which model,6-class AI only,B-test,29468,0.951,0.939
+raw,Q1 is it AI,A 3-class merged,B-test DIG,9057,0.962,0.947
+raw,Q1 is it AI,B direct binary,B-test DIG,9057,0.936,0.903
+raw,Q1 is it AI,C 5-class merged,B-test DIG,9057,0.963,0.948
+raw,Q2 which task,C 5-class,B-test DIG,2137,0.655,0.651
+raw,Q3 which model,6-class AI only,B-test DIG,2137,0.611,0.608
+raw,Q1 is it AI,A 3-class merged,SIG,17375,0.933,0.896
+raw,Q1 is it AI,B direct binary,SIG,17375,0.795,0.742
+raw,Q1 is it AI,C 5-class merged,SIG,17375,0.941,0.907
+raw,Q2 which task,C 5-class,SIG,14379,0.674,0.672
+raw,Q3 which model,6-class AI only,SIG,14379,0.598,0.591
