@@ -1,0 +1,20 @@
+{
+  "question": "Q1 is it AI (argmax == human -> human) and Q2 which task (argmax over the 4 AI task columns)",
+  "classes": [
+    "generate",
+    "human",
+    "polish",
+    "rewrite",
+    "scratch"
+  ],
+  "pipeline": "StandardScaler + LogisticRegression(max_iter=2000, class_weight='balanced')",
+  "decoder": "HuggingFaceTB/SmolLM2-360M",
+  "dtype": "float16",
+  "layer": 22,
+  "pooling": "mean over real tokens (attention_mask)",
+  "max_tokens": 256,
+  "n_words": 150,
+  "text_version": "clean",
+  "train_rows": "all rows with part == train in DATA/dense_smollm2_360m (seed 42 sample: generate/polish/rewrite all, scratch 20000, human 10000)",
+  "made_by": "notebooks/06_decoder_probe.ipynb settings (make_lr(scale=True)), trained once outside the notebook"
+}

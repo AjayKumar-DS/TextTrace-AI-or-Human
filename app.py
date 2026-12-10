@@ -7,19 +7,128 @@ import numpy as np
 import streamlit as st
 
 from src.ml.classifier import TextClassifier
+from src.ml.reading_path import NNProbeQ3, tfidf_reading_path, turning_points
+from src.viz.q3_figures import COLORS as MODEL_COLORS, hexagon_figure, stream_figure
 
 WORD = r"[^\W_]+(?:['\u2019-][^\W_]+)*"
-STOPWORDS = set("""a an the and or but if so of to in on at by for with from as is are was were be been
+STOPWORDS = set(
+    """a an the and or but if so of to in on at by for with from as is are was were be been
 being it its this that these those i you he she we they me him her us them my your his our their not no
 do does did have has had will would can could should may might must there here than then also just very
 into over under about up down out more most such what which who whom when where why how all any each
-some own same too only through while upon within""".split())
-GREEN, AMBER, CORAL, VIOLET, GREY = "#2f9e77", "#d9922e", "#e0675a", "#7c5cc4", "#8a96a3"
+some own same too only through while upon within""".split()
+)
+GREEN, AMBER, CORAL, VIOLET, GREY = (
+    "#2f9e77",
+    "#d9922e",
+    "#e0675a",
+    "#7c5cc4",
+    "#8a96a3",
+)
 
 
 @st.cache_resource
 def load_classifier():
     return TextClassifier()
+
+
+@st.cache_resource(show_spinner="Loading SmolLM2-360M (first time only)…")
+def load_nn_probe():
+    return NNProbeQ3()
+
+
+# Q3 detectors: each returns a ReadingPath, so the figures stay the same when you switch.
+# macro-F1 on held-out test sets (RESULTS/probe_smollm2_360m_summary.csv, RESULTS/lr_baseline_summary.csv).
+DETECTORS = {
+    "NN probe · SmolLM2 layer 22": (
+        lambda text: load_nn_probe().reading_path(text),
+        "B-test 0.88 · SIG 0.58",
+    ),
+    "TF-IDF LR": (
+        lambda text: tfidf_reading_path(load_classifier(), text),
+        "B-test 0.92 · SIG 0.53",
+    ),
+}
+
+
+@st.cache_data(max_entries=32, show_spinner=False)
+def q3_path(detector, text):
+    return DETECTORS[detector][0](text)
+
+
+def q3_section(text, q1_is_ai):
+    """Question 3 for one text: hexagon path (left) and probability stream (right)."""
+    with st.container(key="q3"):
+        st.markdown(
+            '<div class="kicker">Question 3 · Which AI?</div>', unsafe_allow_html=True
+        )
+        detector = (
+            st.segmented_control(
+                "Detector",
+                list(DETECTORS),
+                default=list(DETECTORS)[0],
+                key="q3_detector",
+                label_visibility="collapsed",
+            )
+            or list(DETECTORS)[0]
+        )
+        try:
+            with st.spinner("Reading the text…"):
+                path = q3_path(detector, text)
+        except Exception as err:  # e.g. torch / transformers not installed, or the model cannot be downloaded
+            st.warning(f"{detector} is not available here: {err}")
+            return
+        if not path.words:
+            st.info("Nothing to read.")
+            return
+
+        final = path.proba[-1]
+        k = int(final.argmax())
+        model = path.classes[k]
+        changes = " → ".join(
+            f'<b style="color:{MODEL_COLORS[m]}">{m}</b> (word {i + 1})'
+            for i, m in turning_points(path)
+        )
+        note = (
+            ""
+            if q1_is_ai
+            else " Question 1 says this looks human-written, so read this as "
+            "“if an AI wrote it, which one is it closest to?”"
+        )
+        st.markdown(
+            f'<div class="q3-head"><span class="big" style="color:{MODEL_COLORS[model]}">{model.upper()}</span>'
+            f'<span class="pct">{final[k]:.0%}</span></div>'
+            f"<small>Answer while reading: {changes}. Read {len(path.words)} words. "
+            f"Probabilities are often over-confident; macro-F1 of this detector: {DETECTORS[detector][1]}."
+            f"{note}</small>",
+            unsafe_allow_html=True,
+        )
+
+        left_col, right_col = st.columns([2, 3], gap="medium")
+        with left_col:
+            st.markdown("<h3>Where the text lands</h3>", unsafe_allow_html=True)
+            st.plotly_chart(
+                hexagon_figure(path),
+                width="stretch",
+                config={"displayModeBar": False},
+            )
+            st.caption(
+                "Each corner is a model; the closer the star, the more the detector leans that way. "
+                "The line is the path while reading. Hover a dot for the words read so far."
+            )
+        with right_col:
+            st.markdown(
+                "<h3>How the answer forms, word by word</h3>", unsafe_allow_html=True
+            )
+            st.plotly_chart(
+                stream_figure(path),
+                width="stretch",
+                config={"displayModeBar": False},
+            )
+            st.caption(
+                "Each colour band is one model's probability after reading that many words. "
+                "Dotted lines mark where the leading model changes."
+            )
 
 
 def grade(value, high, low, labels):
@@ -29,7 +138,9 @@ def grade(value, high, low, labels):
 
 def word_evidence(clf, text):
     """Score each whitespace-separated word by how far it pushes the 5-class model toward AI (+) or human (-)."""
-    chunks = list(re.finditer(r"\S+", text))[:150]  # same truncation as TextClassifier.preprocess
+    chunks = list(re.finditer(r"\S+", text))[
+        :150
+    ]  # same truncation as TextClassifier.preprocess
     X = clf.vectorizer.transform([" ".join(m.group() for m in chunks)]).tocsr()
     model = clf.model_5class
     proba = model.predict_proba(X)[0]
@@ -37,16 +148,27 @@ def word_evidence(clf, text):
     ai = [i for i in range(len(proba)) if i != h]
     mix = proba[ai] / proba[ai].sum()
     # Each active feature's pull on log(P(AI) / P(human)), using the AI classes weighted by their probability.
-    pull = dict(zip(X.indices, X.data * (mix @ model.coef_[ai][:, X.indices] - model.coef_[h, X.indices])))
+    pull = dict(
+        zip(
+            X.indices,
+            X.data * (mix @ model.coef_[ai][:, X.indices] - model.coef_[h, X.indices]),
+        )
+    )
 
     word_vec, char_vec = (t for _, t in clf.vectorizer.transformer_list)
     prep, tokenize = word_vec.build_preprocessor(), word_vec.build_tokenizer()
     tokens = [(i, t) for i, m in enumerate(chunks) for t in tokenize(prep(m.group()))]
     hits = [((i,), word_vec.vocabulary_.get(t)) for i, t in tokens]
-    hits += [((i, j), word_vec.vocabulary_.get(f"{a} {b}")) for (i, a), (j, b) in zip(tokens, tokens[1:])]
+    hits += [
+        ((i, j), word_vec.vocabulary_.get(f"{a} {b}"))
+        for (i, a), (j, b) in zip(tokens, tokens[1:])
+    ]
     grams, offset = char_vec.build_analyzer(), len(word_vec.vocabulary_)
-    hits += [((i,), None if (k := char_vec.vocabulary_.get(g)) is None else k + offset)
-             for i, m in enumerate(chunks) for g in grams(m.group())]
+    hits += [
+        ((i,), None if (k := char_vec.vocabulary_.get(g)) is None else k + offset)
+        for i, m in enumerate(chunks)
+        for g in grams(m.group())
+    ]
 
     # Split every feature's pull evenly over its occurrences, and bigrams over both words.
     seen = Counter(f for _, f in hits if f is not None)
@@ -73,7 +195,7 @@ def sentence_rows(text, chunks):
     rows, row = [], []
     for k, m in enumerate(chunks):
         row.append(k)
-        after = text[m.end():chunks[k + 1].start()] if k + 1 < len(chunks) else ""
+        after = text[m.end() : chunks[k + 1].start()] if k + 1 < len(chunks) else ""
         if re.search(r"[.!?][\"'\u2019\u201d)\]]*$", m.group()) or "\n" in after:
             rows.append(row)
             row = []
@@ -91,21 +213,39 @@ def sentence_heatmap(chunks, scores, text, peak):
 
     lines = "".join(
         f'<div class="hrow"><span class="hnum">{n}</span><div class="cells">'
-        + "".join(f'<i style="background:{tint(scores[k], peak, 0.12)}" title="{escape(chunks[k].group())}"></i>'
-                  for k in row[:40])
+        + "".join(
+            f'<i style="background:{tint(scores[k], peak, 0.12)}" title="{escape(chunks[k].group())}"></i>'
+            for k in row[:40]
+        )
         + f'</div><span class="hmean" style="background:{tint(mu, mean_peak, 0.12)}" '
         f'title="Sentence average"></span><span class="hsnip">{escape(words(row))}</span></div>'
         for n, (row, mu) in enumerate(zip(rows, means), 1)
     )
     picks = ""
     if len(rows) > 1:
-        for kind, label, n in (("ai", "Most AI-like sentence", max(range(len(rows)), key=means.__getitem__)),
-                               ("human", "Most human-like sentence", min(range(len(rows)), key=means.__getitem__))):
+        for kind, label, n in (
+            (
+                "ai",
+                "Most AI-like sentence",
+                max(range(len(rows)), key=means.__getitem__),
+            ),
+            (
+                "human",
+                "Most human-like sentence",
+                min(range(len(rows)), key=means.__getitem__),
+            ),
+        ):
             if (means[n] > 0) == (kind == "ai") and means[n]:
                 sentence = words(rows[n])
-                sentence = sentence if len(sentence) <= 220 else sentence[:220].rsplit(" ", 1)[0] + "…"
-                picks += (f'<div class="pick {kind}"><div class="kicker">{label} · #{n + 1}</div>'
-                          f'<div class="quote">{escape(sentence)}</div></div>')
+                sentence = (
+                    sentence
+                    if len(sentence) <= 220
+                    else sentence[:220].rsplit(" ", 1)[0] + "…"
+                )
+                picks += (
+                    f'<div class="pick {kind}"><div class="kicker">{label} · #{n + 1}</div>'
+                    f'<div class="quote">{escape(sentence)}</div></div>'
+                )
     return f"""
   <div class="sheat"><div><h3>Sentence heatmap</h3>
     <div class="scale"><span>Human-like</span><i></i><span>AI-like</span></div>
@@ -124,13 +264,21 @@ def q1_html(text, chunks, scores, p_human, is_ai):
 
     # Highlighted text flows in one block; "/" marks a line break and "¶" a paragraph break.
     def gap(space):
-        return ' <b class="br">¶</b> ' if "\n\n" in space else ' <b class="br">/</b> ' if "\n" in space else " "
+        return (
+            ' <b class="br">¶</b> '
+            if "\n\n" in space
+            else ' <b class="br">/</b> '
+            if "\n" in space
+            else " "
+        )
 
     parts, end = [], 0
     for m, s in zip(chunks, scores):
-        parts.append(gap(text[end:m.start()]) if end else "")
-        parts.append(f'<span style="background:{tint(s, peak)}" title="Leans {"AI" if s > 0 else "human"} · '
-                     f'strength {abs(s) / peak:.0%}">{escape(m.group())}</span>')
+        parts.append(gap(text[end : m.start()]) if end else "")
+        parts.append(
+            f'<span style="background:{tint(s, peak)}" title="Leans {"AI" if s > 0 else "human"} · '
+            f'strength {abs(s) / peak:.0%}">{escape(m.group())}</span>'
+        )
         end = m.end()
     rest = " ".join(text[end:].split())
     if rest:
@@ -141,31 +289,47 @@ def q1_html(text, chunks, scores, p_human, is_ai):
         if key := re.sub(r"^\W+|\W+$", "", m.group().casefold()):
             totals[key] += s
     ai_words = [(w, s) for w, s in totals.most_common() if s > 0][:8]
-    human_words = [(w, -s) for w, s in sorted(totals.items(), key=lambda x: x[1]) if s < 0][:8]
+    human_words = [
+        (w, -s) for w, s in sorted(totals.items(), key=lambda x: x[1]) if s < 0
+    ][:8]
     top = max([s for _, s in ai_words + human_words], default=1)
 
     def side(item, kind):
         if not item:
             return f'<div class="side {kind}"></div>'
-        bar, label = f'<i style="width:{80 * item[1] / top:.1f}%"></i>', f"<span>{escape(item[0])}</span>"
+        bar, label = (
+            f'<i style="width:{80 * item[1] / top:.1f}%"></i>',
+            f"<span>{escape(item[0])}</span>",
+        )
         return f'<div class="side {kind}">{label + bar if kind == "human" else bar + label}</div>'
 
-    rows = "".join(f'<div class="duel-row">{side(hw, "human")}{side(aw, "ai")}</div>'
-                   for hw, aw in zip(human_words + [None] * 8, ai_words + [None] * 8) if hw or aw)
+    rows = "".join(
+        f'<div class="duel-row">{side(hw, "human")}{side(aw, "ai")}</div>'
+        for hw, aw in zip(human_words + [None] * 8, ai_words + [None] * 8)
+        if hw or aw
+    )
 
     # Word vote: one dot per scanned word, grouped AI-like, human-like, then little effect.
-    votes = Counter("ai" if s > calm else "human" if s < -calm else "calm" for s in scores)
+    votes = Counter(
+        "ai" if s > calm else "human" if s < -calm else "calm" for s in scores
+    )
     dots = "".join(f'<i class="{k}"></i>' * votes[k] for k in ("ai", "human", "calm"))
     weight_ai = sum(s for s in scores if s > 0)
     weight_human = -sum(s for s in scores if s < 0)
     share_ai = 100 * weight_ai / ((weight_ai + weight_human) or 1)
     chips = "".join(f'<span class="tag ai">{escape(w)}</span>' for w, _ in ai_words[:3])
-    chips += "".join(f'<span class="tag human">{escape(w)}</span>' for w, _ in human_words[:3])
+    chips += "".join(
+        f'<span class="tag human">{escape(w)}</span>' for w, _ in human_words[:3]
+    )
     notes = []
     if is_ai and p_human >= 0.5 or not is_ai and p_ai > 0.5:
-        notes.append("Close call: the verdict uses the single most likely writing class.")
+        notes.append(
+            "Close call: the verdict uses the single most likely writing class."
+        )
     if rest:
-        notes.append(f"Only the first {len(chunks)} words were scanned (grey text was not read).")
+        notes.append(
+            f"Only the first {len(chunks)} words were scanned (grey text was not read)."
+        )
 
     return f"""
 <div class="q1">
@@ -198,29 +362,49 @@ def q1_html(text, chunks, scores, p_human, is_ai):
 def details_html(text):
     words = re.findall(WORD, text.casefold())
     if not words:
-        return '<p class="empty">Paste a paragraph on the left to see how it is built.</p>'
+        return (
+            '<p class="empty">Paste a paragraph on the left to see how it is built.</p>'
+        )
     paragraphs = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     # Sentence ends or line breaks both close a unit, so poems and lists are measured per line.
     units = re.split(r"[!?]+|(?<!\d)\.+|\.+(?!\d)|\n", text)
     lengths = [n for part in units if (n := len(re.findall(WORD, part)))]
     content = [w for w in words if w not in STOPWORDS and len(w) > 1]
 
-    chips = "".join(f'<div class="chip"><b>{n}</b>{label}</div>' for n, label in [
-        (len(paragraphs), "paragraphs"), (len(lengths), "sentences / lines"),
-        (len(words), "words"), (len(set(words)), "unique words")])
+    chips = "".join(
+        f'<div class="chip"><b>{n}</b>{label}</div>'
+        for n, label in [
+            (len(paragraphs), "paragraphs"),
+            (len(lengths), "sentences / lines"),
+            (len(words), "words"),
+            (len(set(words)), "unique words"),
+        ]
+    )
 
     richness = 100 * len(set(content)) / len(content) if content else 0
-    r_label, r_color = grade(richness, 70, 50, [("Varied", GREEN), ("Balanced", AMBER), ("Repetitive", CORAL)])
+    r_label, r_color = grade(
+        richness,
+        70,
+        50,
+        [("Varied", GREEN), ("Balanced", AMBER), ("Repetitive", CORAL)],
+    )
 
     top = Counter(content).most_common(12)
-    cloud = "".join(
-        f'<span style="font-size:{0.85 + 0.95 * n / top[0][1]:.2f}rem">{escape(w)}<sup>{n}</sup></span>'
-        for w, n in top
-    ) or "<small>No key words yet.</small>"
+    cloud = (
+        "".join(
+            f'<span style="font-size:{0.85 + 0.95 * n / top[0][1]:.2f}rem">{escape(w)}<sup>{n}</sup></span>'
+            for w, n in top
+        )
+        or "<small>No key words yet.</small>"
+    )
 
-    groups = Counter("short" if len(w) <= 3 else "medium" if len(w) <= 6 else "long" for w in words)
+    groups = Counter(
+        "short" if len(w) <= 3 else "medium" if len(w) <= 6 else "long" for w in words
+    )
     shares = {k: 100 * groups[k] / len(words) for k in ("short", "medium", "long")}
-    mix = "".join(f'<i class="{k}" style="width:{v:.2f}%"></i>' for k, v in shares.items())
+    mix = "".join(
+        f'<i class="{k}" style="width:{v:.2f}%"></i>' for k, v in shares.items()
+    )
     legend = "".join(
         f'<span><i class="{k}"></i>{k.title()} ({span}) <b>{shares[k]:.0f}%</b></span>'
         for k, span in (("short", "1–3 letters"), ("medium", "4–6"), ("long", "7+"))
@@ -231,18 +415,29 @@ def details_html(text):
     if len(lengths) < 3:
         v_label, v_color = "Too short to judge", GREY
     else:
-        v_label, v_color = grade(spread, 0.5, 0.25, [("Varied rhythm", GREEN), ("Moderate rhythm", AMBER),
-                                                     ("Even rhythm", CORAL)])
+        v_label, v_color = grade(
+            spread,
+            0.5,
+            0.25,
+            [
+                ("Varied rhythm", GREEN),
+                ("Moderate rhythm", AMBER),
+                ("Even rhythm", CORAL),
+            ],
+        )
     shown = lengths[:40]
     peak = max(max(shown), avg)
     bars = "".join(
-        f'<i style="height:{100 * n / peak:.1f}%" title="#{i}: {n} words"></i>' for i, n in enumerate(shown, 1)
+        f'<i style="height:{100 * n / peak:.1f}%" title="#{i}: {n} words"></i>'
+        for i, n in enumerate(shown, 1)
     )
     more = f" (first 40 of {len(lengths)} shown)" if len(lengths) > 40 else ""
 
-    sizes = [("Short", "1–8 words", "#f2b880", sum(n <= 8 for n in lengths)),
-             ("Medium", "9–20 words", "#e0675a", sum(8 < n <= 20 for n in lengths)),
-             ("Long", "21+ words", "#8e2c48", sum(n > 20 for n in lengths))]
+    sizes = [
+        ("Short", "1–8 words", "#f2b880", sum(n <= 8 for n in lengths)),
+        ("Medium", "9–20 words", "#e0675a", sum(8 < n <= 20 for n in lengths)),
+        ("Long", "21+ words", "#8e2c48", sum(n > 20 for n in lengths)),
+    ]
     stops, start = [], 0.0
     for _, _, color, count in sizes:
         end = start + 100 * count / len(lengths)
@@ -266,7 +461,7 @@ def details_html(text):
     <div class="legend">{legend}</div>
     <small>More long words usually means more formal or technical writing.</small></div>
   <div class="card"><h3>Sentence sizes</h3>
-    <div class="donut" style="background:conic-gradient({', '.join(stops)})"><b>{len(lengths)}<br>
+    <div class="donut" style="background:conic-gradient({", ".join(stops)})"><b>{len(lengths)}<br>
     <span>sentences</span></b></div><div class="legend">{donut_legend}</div>
     <small>How many sentences or lines fall in each length group.</small></div>
   <div class="card wide"><h3>Sentence rhythm <span class="pill" style="background:{v_color}">{v_label}</span></h3>
@@ -278,15 +473,20 @@ def details_html(text):
 
 def result_card(title, answer, score, color):
     if answer is None:
-        return (f'<div class="result"><h4>{title}</h4><p class="answer muted">Not applicable</p>'
-                '<small>Only checked when the text looks AI-written.</small></div>')
-    return (f'<div class="result"><h4>{title}</h4><p class="answer" style="color:{color}">'
-            f'{escape(str(answer)).upper()}</p><div class="bar"><i style="width:{100 * score:.1f}%;'
-            f'background:{color}"></i></div><small>Model score {score:.0%}</small></div>')
+        return (
+            f'<div class="result"><h4>{title}</h4><p class="answer muted">Not applicable</p>'
+            "<small>Only checked when the text looks AI-written.</small></div>"
+        )
+    return (
+        f'<div class="result"><h4>{title}</h4><p class="answer" style="color:{color}">'
+        f'{escape(str(answer)).upper()}</p><div class="bar"><i style="width:{100 * score:.1f}%;'
+        f'background:{color}"></i></div><small>Model score {score:.0%}</small></div>'
+    )
 
 
 st.set_page_config(page_title="AI Scanner", layout="wide")
-st.markdown(f"""
+st.markdown(
+    f"""
 <style>
 header, footer {{visibility:hidden}}
 .stApp {{background:linear-gradient(120deg,#f3faf6,#eff5ff 60%,#f6efff);color:#253544}}
@@ -399,30 +599,58 @@ small {{color:#55686f;font-size:.8rem;line-height:1.4;display:block;margin-top:.
 .results .answer.muted {{color:{GREY};font-size:1.2rem!important}}
 .bar {{height:.55rem;background:#e8edf1;border-radius:999px;overflow:hidden}}
 .bar i {{display:block;height:100%;border-radius:999px}}
+.st-key-q3 {{background:#ffffffe6;border:1px solid #dde7ee;border-radius:1.5rem;padding:1.3rem;
+    box-shadow:0 12px 40px #324b6612;margin-top:1rem}}
+.st-key-q3 h3 {{font-size:.95rem;margin:.4rem 0 0;padding:0}}
+.q3-head {{display:flex;align-items:baseline;gap:.8rem;margin:.6rem 0 0}}
+.q3-head .big {{font-size:clamp(1.6rem,2.2vw,2.3rem);font-weight:800;line-height:1.1}}
+.q3-head .pct {{font-size:1.3rem;font-weight:700;color:#5c6f7a}}
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 st.title("AI Scanner")
 left, right = st.columns([3, 7], gap="medium")
 with left, st.container(key="editor"):
-    text = st.text_area("Paragraph to scan", height=380, label_visibility="collapsed",
-                        placeholder="Paste or write your paragraph here…")
+    text = st.text_area(
+        "Paragraph to scan",
+        height=380,
+        label_visibility="collapsed",
+        placeholder="Paste or write your paragraph here…",
+    )
     scan = st.button("Scan")
 with right:
-    st.markdown(f'<section class="panel"><h2>Paragraph details</h2>{details_html(text)}</section>',
-                unsafe_allow_html=True)
+    st.markdown(
+        f'<section class="panel"><h2>Paragraph details</h2>{details_html(text)}</section>',
+        unsafe_allow_html=True,
+    )
 
 if scan and not text.strip():
     left.warning("Enter a paragraph before scanning.")
 elif scan:
+    st.session_state["scanned"] = (
+        text  # keep the results when another widget (Q3 detector) reruns the page
+    )
+
+scanned = st.session_state.get("scanned")
+if scanned:
     with st.spinner("Scanning…"):
         clf = load_classifier()
-        result = clf.predict(text)
-        chunks, scores, p_human = word_evidence(clf, text)
+        result = clf.predict(scanned)
+        chunks, scores, p_human = word_evidence(clf, scanned)
     is_ai = result["q1_answer"] == "ai"
     cards = [
-        result_card("Question 2 · Writing task", result["q2_answer"], result["q2_confidence"], VIOLET),
-        result_card("Question 3 · Likely model", result["q3_answer"], result["q3_confidence"], "#1f6f8b"),
-    ]
-    st.markdown(f'<section class="results"><h2>Scan results</h2>{q1_html(text, chunks, scores, p_human, is_ai)}'
-                f'<div class="results-grid">{"".join(cards)}</div></section>', unsafe_allow_html=True)
+        result_card(
+            "Question 2 · Writing task",
+            result["q2_answer"],
+            result["q2_confidence"],
+            VIOLET,
+        ),
+    ]  # Question 3 has its own section below
+    st.markdown(
+        f'<section class="results"><h2>Scan results</h2>{q1_html(scanned, chunks, scores, p_human, is_ai)}'
+        f'<div class="results-grid" style="grid-template-columns:1fr">{"".join(cards)}</div></section>',
+        unsafe_allow_html=True,
+    )
+    q3_section(scanned, is_ai)
