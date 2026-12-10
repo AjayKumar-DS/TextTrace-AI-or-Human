@@ -1,0 +1,361 @@
+experiment,features,n_train,question,eval_set,n,accuracy,macroF1
+layers,fdgpt+gltr,40164,Q1 is it AI,B-val,41567,0.6585,0.5705
+layers,fdgpt+gltr,40164,Q2 which task,B-val,29337,0.34,0.1791
+layers,fdgpt+gltr,40164,Q3 which model,B-val,29337,0.42,0.3903
+layers,fdgpt+gltr,40164,Q1 is it AI,B-test,41664,0.6603,0.5703
+layers,fdgpt+gltr,40164,Q2 which task,B-test,29468,0.3472,0.185
+layers,fdgpt+gltr,40164,Q3 which model,B-test,29468,0.4217,0.3917
+layers,fdgpt+gltr,40164,Q1 is it AI,B-test PEER,25567,0.7358,0.5967
+layers,fdgpt+gltr,40164,Q2 which task,B-test PEER,21297,0.2827,0.4408
+layers,fdgpt+gltr,40164,Q3 which model,B-test PEER,21297,0.4346,0.4483
+layers,fdgpt+gltr,40164,Q1 is it AI,B-test ELEPHANT,7040,0.7105,0.5147
+layers,fdgpt+gltr,40164,Q2 which task,B-test ELEPHANT,6034,0.5668,0.7235
+layers,fdgpt+gltr,40164,Q3 which model,B-test ELEPHANT,6034,0.4253,0.4124
+layers,fdgpt+gltr,40164,Q1 is it AI,B-test DIG,9057,0.4079,0.4065
+layers,fdgpt+gltr,40164,Q2 which task,B-test DIG,2137,0.3697,0.4249
+layers,fdgpt+gltr,40164,Q3 which model,B-test DIG,2137,0.2836,0.2809
+layers,fdgpt+gltr,40164,Q1 is it AI,SIG,17375,0.6908,0.5284
+layers,fdgpt+gltr,40164,Q2 which task,SIG,14379,0.3582,0.4139
+layers,fdgpt+gltr,40164,Q3 which model,SIG,14379,0.2792,0.28
+layers,layer 00,40164,Q1 is it AI,B-val,41567,0.945,0.9322
+layers,layer 00,40164,Q2 which task,B-val,29337,0.9623,0.6712
+layers,layer 00,40164,Q3 which model,B-val,29337,0.8257,0.8137
+layers,layer 00,40164,Q1 is it AI,B-test,41664,0.9449,0.9321
+layers,layer 00,40164,Q2 which task,B-test,29468,0.9612,0.6675
+layers,layer 00,40164,Q3 which model,B-test,29468,0.8263,0.8141
+layers,layer 00,40164,Q1 is it AI,B-test PEER,25567,0.9682,0.9442
+layers,layer 00,40164,Q2 which task,B-test PEER,21297,0.9934,0.9967
+layers,layer 00,40164,Q3 which model,B-test PEER,21297,0.8715,0.8718
+layers,layer 00,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9696,0.9355
+layers,layer 00,40164,Q2 which task,B-test ELEPHANT,6034,0.9765,0.9881
+layers,layer 00,40164,Q3 which model,B-test ELEPHANT,6034,0.7758,0.7742
+layers,layer 00,40164,Q1 is it AI,B-test DIG,9057,0.8602,0.8313
+layers,layer 00,40164,Q2 which task,B-test DIG,2137,0.5976,0.5961
+layers,layer 00,40164,Q3 which model,B-test DIG,2137,0.518,0.5186
+layers,layer 00,40164,Q1 is it AI,SIG,17375,0.9249,0.8727
+layers,layer 00,40164,Q2 which task,SIG,14379,0.6112,0.6114
+layers,layer 00,40164,Q3 which model,SIG,14379,0.5142,0.5133
+layers,layer 04,40164,Q1 is it AI,B-val,41567,0.969,0.9621
+layers,layer 04,40164,Q2 which task,B-val,29337,0.9695,0.7166
+layers,layer 04,40164,Q3 which model,B-val,29337,0.8625,0.8514
+layers,layer 04,40164,Q1 is it AI,B-test,41664,0.9695,0.9626
+layers,layer 04,40164,Q2 which task,B-test,29468,0.9703,0.7255
+layers,layer 04,40164,Q3 which model,B-test,29468,0.8623,0.851
+layers,layer 04,40164,Q1 is it AI,B-test PEER,25567,0.9852,0.9735
+layers,layer 04,40164,Q2 which task,B-test PEER,21297,0.9963,0.9982
+layers,layer 04,40164,Q3 which model,B-test PEER,21297,0.9031,0.9033
+layers,layer 04,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9898,0.9788
+layers,layer 04,40164,Q2 which task,B-test ELEPHANT,6034,0.9877,0.9938
+layers,layer 04,40164,Q3 which model,B-test ELEPHANT,6034,0.8245,0.8242
+layers,layer 04,40164,Q1 is it AI,B-test DIG,9057,0.9095,0.8852
+layers,layer 04,40164,Q2 which task,B-test DIG,2137,0.6612,0.6579
+layers,layer 04,40164,Q3 which model,B-test DIG,2137,0.5625,0.5633
+layers,layer 04,40164,Q1 is it AI,SIG,17375,0.9465,0.9093
+layers,layer 04,40164,Q2 which task,SIG,14379,0.6662,0.6655
+layers,layer 04,40164,Q3 which model,SIG,14379,0.5539,0.5545
+layers,layer 08,40164,Q1 is it AI,B-val,41567,0.9795,0.975
+layers,layer 08,40164,Q2 which task,B-val,29337,0.9729,0.7391
+layers,layer 08,40164,Q3 which model,B-val,29337,0.8847,0.8719
+layers,layer 08,40164,Q1 is it AI,B-test,41664,0.9787,0.974
+layers,layer 08,40164,Q2 which task,B-test,29468,0.9732,0.7448
+layers,layer 08,40164,Q3 which model,B-test,29468,0.8845,0.8724
+layers,layer 08,40164,Q1 is it AI,B-test PEER,25567,0.9925,0.9866
+layers,layer 08,40164,Q2 which task,B-test PEER,21297,0.9975,0.9988
+layers,layer 08,40164,Q3 which model,B-test PEER,21297,0.9262,0.9264
+layers,layer 08,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9908,0.9809
+layers,layer 08,40164,Q2 which task,B-test ELEPHANT,6034,0.9917,0.9958
+layers,layer 08,40164,Q3 which model,B-test ELEPHANT,6034,0.8441,0.8441
+layers,layer 08,40164,Q1 is it AI,B-test DIG,9057,0.9302,0.9097
+layers,layer 08,40164,Q2 which task,B-test DIG,2137,0.6785,0.6778
+layers,layer 08,40164,Q3 which model,B-test DIG,2137,0.5826,0.5823
+layers,layer 08,40164,Q1 is it AI,SIG,17375,0.9527,0.9205
+layers,layer 08,40164,Q2 which task,SIG,14379,0.6789,0.6771
+layers,layer 08,40164,Q3 which model,SIG,14379,0.5776,0.5767
+layers,layer 12,40164,Q1 is it AI,B-val,41567,0.9796,0.9752
+layers,layer 12,40164,Q2 which task,B-val,29337,0.9719,0.7374
+layers,layer 12,40164,Q3 which model,B-val,29337,0.8804,0.8663
+layers,layer 12,40164,Q1 is it AI,B-test,41664,0.9798,0.9753
+layers,layer 12,40164,Q2 which task,B-test,29468,0.9721,0.7402
+layers,layer 12,40164,Q3 which model,B-test,29468,0.8783,0.8642
+layers,layer 12,40164,Q1 is it AI,B-test PEER,25567,0.9919,0.9855
+layers,layer 12,40164,Q2 which task,B-test PEER,21297,0.9963,0.9982
+layers,layer 12,40164,Q3 which model,B-test PEER,21297,0.923,0.9231
+layers,layer 12,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9938,0.9871
+layers,layer 12,40164,Q2 which task,B-test ELEPHANT,6034,0.9907,0.9953
+layers,layer 12,40164,Q3 which model,B-test ELEPHANT,6034,0.8349,0.8346
+layers,layer 12,40164,Q1 is it AI,B-test DIG,9057,0.9345,0.915
+layers,layer 12,40164,Q2 which task,B-test DIG,2137,0.6781,0.6768
+layers,layer 12,40164,Q3 which model,B-test DIG,2137,0.5559,0.5552
+layers,layer 12,40164,Q1 is it AI,SIG,17375,0.9595,0.9312
+layers,layer 12,40164,Q2 which task,SIG,14379,0.674,0.6721
+layers,layer 12,40164,Q3 which model,SIG,14379,0.5695,0.568
+layers,layer 16,40164,Q1 is it AI,B-val,41567,0.9799,0.9755
+layers,layer 16,40164,Q2 which task,B-val,29337,0.9736,0.7489
+layers,layer 16,40164,Q3 which model,B-val,29337,0.892,0.8784
+layers,layer 16,40164,Q1 is it AI,B-test,41664,0.9794,0.9749
+layers,layer 16,40164,Q2 which task,B-test,29468,0.9743,0.7572
+layers,layer 16,40164,Q3 which model,B-test,29468,0.8891,0.8757
+layers,layer 16,40164,Q1 is it AI,B-test PEER,25567,0.9939,0.9891
+layers,layer 16,40164,Q2 which task,B-test PEER,21297,0.9977,0.9988
+layers,layer 16,40164,Q3 which model,B-test PEER,21297,0.9325,0.9326
+layers,layer 16,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9922,0.9839
+layers,layer 16,40164,Q2 which task,B-test ELEPHANT,6034,0.9896,0.9948
+layers,layer 16,40164,Q3 which model,B-test ELEPHANT,6034,0.8477,0.8475
+layers,layer 16,40164,Q1 is it AI,B-test DIG,9057,0.9286,0.9078
+layers,layer 16,40164,Q2 which task,B-test DIG,2137,0.6991,0.6965
+layers,layer 16,40164,Q3 which model,B-test DIG,2137,0.5728,0.5728
+layers,layer 16,40164,Q1 is it AI,SIG,17375,0.9576,0.9281
+layers,layer 16,40164,Q2 which task,SIG,14379,0.6922,0.6906
+layers,layer 16,40164,Q3 which model,SIG,14379,0.5734,0.5733
+layers,layer 18,40164,Q1 is it AI,B-val,41567,0.9812,0.9771
+layers,layer 18,40164,Q2 which task,B-val,29337,0.9742,0.7492
+layers,layer 18,40164,Q3 which model,B-val,29337,0.8952,0.88
+layers,layer 18,40164,Q1 is it AI,B-test,41664,0.981,0.9767
+layers,layer 18,40164,Q2 which task,B-test,29468,0.9743,0.7549
+layers,layer 18,40164,Q3 which model,B-test,29468,0.8944,0.8805
+layers,layer 18,40164,Q1 is it AI,B-test PEER,25567,0.9942,0.9896
+layers,layer 18,40164,Q2 which task,B-test PEER,21297,0.998,0.999
+layers,layer 18,40164,Q3 which model,B-test PEER,21297,0.9368,0.9369
+layers,layer 18,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9945,0.9886
+layers,layer 18,40164,Q2 which task,B-test ELEPHANT,6034,0.9902,0.9951
+layers,layer 18,40164,Q3 which model,B-test ELEPHANT,6034,0.8543,0.8543
+layers,layer 18,40164,Q1 is it AI,B-test DIG,9057,0.9331,0.9133
+layers,layer 18,40164,Q2 which task,B-test DIG,2137,0.694,0.6911
+layers,layer 18,40164,Q3 which model,B-test DIG,2137,0.5859,0.5861
+layers,layer 18,40164,Q1 is it AI,SIG,17375,0.9601,0.932
+layers,layer 18,40164,Q2 which task,SIG,14379,0.6997,0.6977
+layers,layer 18,40164,Q3 which model,SIG,14379,0.579,0.5794
+layers,layer 20,40164,Q1 is it AI,B-val,41567,0.9802,0.9759
+layers,layer 20,40164,Q2 which task,B-val,29337,0.9745,0.7559
+layers,layer 20,40164,Q3 which model,B-val,29337,0.8956,0.8827
+layers,layer 20,40164,Q1 is it AI,B-test,41664,0.981,0.9768
+layers,layer 20,40164,Q2 which task,B-test,29468,0.9757,0.7676
+layers,layer 20,40164,Q3 which model,B-test,29468,0.8949,0.8805
+layers,layer 20,40164,Q1 is it AI,B-test PEER,25567,0.9945,0.9901
+layers,layer 20,40164,Q2 which task,B-test PEER,21297,0.998,0.999
+layers,layer 20,40164,Q3 which model,B-test PEER,21297,0.9381,0.9383
+layers,layer 20,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9939,0.9874
+layers,layer 20,40164,Q2 which task,B-test ELEPHANT,6034,0.9915,0.9958
+layers,layer 20,40164,Q3 which model,B-test ELEPHANT,6034,0.8535,0.8533
+layers,layer 20,40164,Q1 is it AI,B-test DIG,9057,0.933,0.9131
+layers,layer 20,40164,Q2 which task,B-test DIG,2137,0.7094,0.7069
+layers,layer 20,40164,Q3 which model,B-test DIG,2137,0.5807,0.5788
+layers,layer 20,40164,Q1 is it AI,SIG,17375,0.9614,0.9342
+layers,layer 20,40164,Q2 which task,SIG,14379,0.7052,0.7037
+layers,layer 20,40164,Q3 which model,SIG,14379,0.5795,0.579
+layers,layer 22,40164,Q1 is it AI,B-val,41567,0.9809,0.9768
+layers,layer 22,40164,Q2 which task,B-val,29337,0.9749,0.7584
+layers,layer 22,40164,Q3 which model,B-val,29337,0.896,0.8823
+layers,layer 22,40164,Q1 is it AI,B-test,41664,0.9805,0.9761
+layers,layer 22,40164,Q2 which task,B-test,29468,0.9756,0.7664
+layers,layer 22,40164,Q3 which model,B-test,29468,0.8947,0.8813
+layers,layer 22,40164,Q1 is it AI,B-test PEER,25567,0.9947,0.9905
+layers,layer 22,40164,Q2 which task,B-test PEER,21297,0.9981,0.999
+layers,layer 22,40164,Q3 which model,B-test PEER,21297,0.9385,0.9387
+layers,layer 22,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9939,0.9875
+layers,layer 22,40164,Q2 which task,B-test ELEPHANT,6034,0.9911,0.9955
+layers,layer 22,40164,Q3 which model,B-test ELEPHANT,6034,0.8432,0.8428
+layers,layer 22,40164,Q1 is it AI,B-test DIG,9057,0.9298,0.9093
+layers,layer 22,40164,Q2 which task,B-test DIG,2137,0.7085,0.7052
+layers,layer 22,40164,Q3 which model,B-test DIG,2137,0.6032,0.6025
+layers,layer 22,40164,Q1 is it AI,SIG,17375,0.9597,0.9314
+layers,layer 22,40164,Q2 which task,SIG,14379,0.7022,0.6999
+layers,layer 22,40164,Q3 which model,SIG,14379,0.5834,0.5831
+layers,layer 24,40164,Q1 is it AI,B-val,41567,0.979,0.9744
+layers,layer 24,40164,Q2 which task,B-val,29337,0.9734,0.7426
+layers,layer 24,40164,Q3 which model,B-val,29337,0.8928,0.8777
+layers,layer 24,40164,Q1 is it AI,B-test,41664,0.9799,0.9755
+layers,layer 24,40164,Q2 which task,B-test,29468,0.9746,0.7581
+layers,layer 24,40164,Q3 which model,B-test,29468,0.8923,0.8784
+layers,layer 24,40164,Q1 is it AI,B-test PEER,25567,0.9944,0.99
+layers,layer 24,40164,Q2 which task,B-test PEER,21297,0.9978,0.9989
+layers,layer 24,40164,Q3 which model,B-test PEER,21297,0.9368,0.937
+layers,layer 24,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9929,0.9853
+layers,layer 24,40164,Q2 which task,B-test ELEPHANT,6034,0.9904,0.9952
+layers,layer 24,40164,Q3 which model,B-test ELEPHANT,6034,0.8444,0.8441
+layers,layer 24,40164,Q1 is it AI,B-test DIG,9057,0.929,0.9085
+layers,layer 24,40164,Q2 which task,B-test DIG,2137,0.6982,0.6959
+layers,layer 24,40164,Q3 which model,B-test DIG,2137,0.5849,0.5853
+layers,layer 24,40164,Q1 is it AI,SIG,17375,0.9579,0.9283
+layers,layer 24,40164,Q2 which task,SIG,14379,0.6973,0.6954
+layers,layer 24,40164,Q3 which model,SIG,14379,0.5795,0.5793
+layers,layer 28,40164,Q1 is it AI,B-val,41567,0.9738,0.968
+layers,layer 28,40164,Q2 which task,B-val,29337,0.9733,0.7409
+layers,layer 28,40164,Q3 which model,B-val,29337,0.868,0.8525
+layers,layer 28,40164,Q1 is it AI,B-test,41664,0.9724,0.9662
+layers,layer 28,40164,Q2 which task,B-test,29468,0.9706,0.729
+layers,layer 28,40164,Q3 which model,B-test,29468,0.8671,0.8515
+layers,layer 28,40164,Q1 is it AI,B-test PEER,25567,0.9908,0.9836
+layers,layer 28,40164,Q2 which task,B-test PEER,21297,0.9962,0.9981
+layers,layer 28,40164,Q3 which model,B-test PEER,21297,0.9152,0.9154
+layers,layer 28,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9906,0.9807
+layers,layer 28,40164,Q2 which task,B-test ELEPHANT,6034,0.9906,0.9953
+layers,layer 28,40164,Q3 which model,B-test ELEPHANT,6034,0.8175,0.8173
+layers,layer 28,40164,Q1 is it AI,B-test DIG,9057,0.9063,0.8819
+layers,layer 28,40164,Q2 which task,B-test DIG,2137,0.6598,0.6598
+layers,layer 28,40164,Q3 which model,B-test DIG,2137,0.5283,0.5297
+layers,layer 28,40164,Q1 is it AI,SIG,17375,0.9483,0.9125
+layers,layer 28,40164,Q2 which task,SIG,14379,0.6713,0.6714
+layers,layer 28,40164,Q3 which model,SIG,14379,0.5393,0.5385
+layers,layer 32,40164,Q1 is it AI,B-val,41567,0.9678,0.9605
+layers,layer 32,40164,Q2 which task,B-val,29337,0.9708,0.7229
+layers,layer 32,40164,Q3 which model,B-val,29337,0.8404,0.8263
+layers,layer 32,40164,Q1 is it AI,B-test,41664,0.9681,0.9607
+layers,layer 32,40164,Q2 which task,B-test,29468,0.9708,0.7279
+layers,layer 32,40164,Q3 which model,B-test,29468,0.8384,0.8244
+layers,layer 32,40164,Q1 is it AI,B-test PEER,25567,0.9896,0.9813
+layers,layer 32,40164,Q2 which task,B-test PEER,21297,0.9964,0.9982
+layers,layer 32,40164,Q3 which model,B-test PEER,21297,0.8882,0.8882
+layers,layer 32,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9893,0.9779
+layers,layer 32,40164,Q2 which task,B-test ELEPHANT,6034,0.9902,0.9951
+layers,layer 32,40164,Q3 which model,B-test ELEPHANT,6034,0.7864,0.7858
+layers,layer 32,40164,Q1 is it AI,B-test DIG,9057,0.8909,0.8643
+layers,layer 32,40164,Q2 which task,B-test DIG,2137,0.6617,0.658
+layers,layer 32,40164,Q3 which model,B-test DIG,2137,0.4895,0.49
+layers,layer 32,40164,Q1 is it AI,SIG,17375,0.9416,0.901
+layers,layer 32,40164,Q2 which task,SIG,14379,0.6548,0.6543
+layers,layer 32,40164,Q3 which model,SIG,14379,0.4979,0.4973
+learning curve,layer 22,5000,Q1 is it AI,B-val,41567,0.9693,0.9624
+learning curve,layer 22,5000,Q2 which task,B-val,29337,0.9675,0.7131
+learning curve,layer 22,5000,Q3 which model,B-val,29337,0.8315,0.8138
+learning curve,layer 22,5000,Q1 is it AI,B-test,41664,0.9694,0.9624
+learning curve,layer 22,5000,Q2 which task,B-test,29468,0.9681,0.7176
+learning curve,layer 22,5000,Q3 which model,B-test,29468,0.8277,0.8113
+learning curve,layer 22,5000,Q1 is it AI,B-test PEER,25567,0.9903,0.9825
+learning curve,layer 22,5000,Q2 which task,B-test PEER,21297,0.9974,0.9987
+learning curve,layer 22,5000,Q3 which model,B-test PEER,21297,0.8897,0.8905
+learning curve,layer 22,5000,Q1 is it AI,B-test ELEPHANT,7040,0.9854,0.9699
+learning curve,layer 22,5000,Q2 which task,B-test ELEPHANT,6034,0.9738,0.9867
+learning curve,layer 22,5000,Q3 which model,B-test ELEPHANT,6034,0.7416,0.7408
+learning curve,layer 22,5000,Q1 is it AI,B-test DIG,9057,0.8982,0.8723
+learning curve,layer 22,5000,Q2 which task,B-test DIG,2137,0.6607,0.6582
+learning curve,layer 22,5000,Q3 which model,B-test DIG,2137,0.4534,0.4577
+learning curve,layer 22,5000,Q1 is it AI,SIG,17375,0.9331,0.8891
+learning curve,layer 22,5000,Q2 which task,SIG,14379,0.6599,0.6573
+learning curve,layer 22,5000,Q3 which model,SIG,14379,0.4527,0.4563
+learning curve,TF-IDF,5000,Q1 is it AI,B-val,41567,0.9595,0.9506
+learning curve,TF-IDF,5000,Q2 which task,B-val,29337,0.969,0.6903
+learning curve,TF-IDF,5000,Q3 which model,B-val,29337,0.8021,0.7715
+learning curve,TF-IDF,5000,Q1 is it AI,B-test,41664,0.9596,0.9507
+learning curve,TF-IDF,5000,Q2 which task,B-test,29468,0.968,0.6873
+learning curve,TF-IDF,5000,Q3 which model,B-test,29468,0.7971,0.7683
+learning curve,TF-IDF,5000,Q1 is it AI,B-test PEER,25567,0.974,0.9522
+learning curve,TF-IDF,5000,Q2 which task,B-test PEER,21297,0.9997,0.9998
+learning curve,TF-IDF,5000,Q3 which model,B-test PEER,21297,0.9152,0.9151
+learning curve,TF-IDF,5000,Q1 is it AI,B-test ELEPHANT,7040,0.969,0.9376
+learning curve,TF-IDF,5000,Q2 which task,B-test ELEPHANT,6034,0.9876,0.9937
+learning curve,TF-IDF,5000,Q3 which model,B-test ELEPHANT,6034,0.5113,0.5077
+learning curve,TF-IDF,5000,Q1 is it AI,B-test DIG,9057,0.9116,0.8814
+learning curve,TF-IDF,5000,Q2 which task,B-test DIG,2137,0.5976,0.5956
+learning curve,TF-IDF,5000,Q3 which model,B-test DIG,2137,0.4272,0.4336
+learning curve,TF-IDF,5000,Q1 is it AI,SIG,17375,0.8771,0.8213
+learning curve,TF-IDF,5000,Q2 which task,SIG,14379,0.5924,0.5916
+learning curve,TF-IDF,5000,Q3 which model,SIG,14379,0.4322,0.435
+learning curve,layer 22,10000,Q1 is it AI,B-val,41567,0.9709,0.9643
+learning curve,layer 22,10000,Q2 which task,B-val,29337,0.9672,0.7223
+learning curve,layer 22,10000,Q3 which model,B-val,29337,0.8318,0.8144
+learning curve,layer 22,10000,Q1 is it AI,B-test,41664,0.9711,0.9645
+learning curve,layer 22,10000,Q2 which task,B-test,29468,0.967,0.7125
+learning curve,layer 22,10000,Q3 which model,B-test,29468,0.8295,0.8135
+learning curve,layer 22,10000,Q1 is it AI,B-test PEER,25567,0.9907,0.9833
+learning curve,layer 22,10000,Q2 which task,B-test PEER,21297,0.9957,0.9979
+learning curve,layer 22,10000,Q3 which model,B-test PEER,21297,0.888,0.8893
+learning curve,layer 22,10000,Q1 is it AI,B-test ELEPHANT,7040,0.9859,0.9712
+learning curve,layer 22,10000,Q2 which task,B-test ELEPHANT,6034,0.9785,0.9891
+learning curve,layer 22,10000,Q3 which model,B-test ELEPHANT,6034,0.7466,0.7471
+learning curve,layer 22,10000,Q1 is it AI,B-test DIG,9057,0.9042,0.8787
+learning curve,layer 22,10000,Q2 which task,B-test DIG,2137,0.649,0.6479
+learning curve,layer 22,10000,Q3 which model,B-test DIG,2137,0.4815,0.4846
+learning curve,layer 22,10000,Q1 is it AI,SIG,17375,0.9402,0.8996
+learning curve,layer 22,10000,Q2 which task,SIG,14379,0.6693,0.6683
+learning curve,layer 22,10000,Q3 which model,SIG,14379,0.4923,0.4948
+learning curve,TF-IDF,10000,Q1 is it AI,B-val,41567,0.9659,0.9585
+learning curve,TF-IDF,10000,Q2 which task,B-val,29337,0.972,0.7233
+learning curve,TF-IDF,10000,Q3 which model,B-val,29337,0.8549,0.8249
+learning curve,TF-IDF,10000,Q1 is it AI,B-test,41664,0.9648,0.957
+learning curve,TF-IDF,10000,Q2 which task,B-test,29468,0.9676,0.6851
+learning curve,TF-IDF,10000,Q3 which model,B-test,29468,0.8481,0.8183
+learning curve,TF-IDF,10000,Q1 is it AI,B-test PEER,25567,0.9797,0.9633
+learning curve,TF-IDF,10000,Q2 which task,B-test PEER,21297,0.9997,0.9999
+learning curve,TF-IDF,10000,Q3 which model,B-test PEER,21297,0.9364,0.9364
+learning curve,TF-IDF,10000,Q1 is it AI,B-test ELEPHANT,7040,0.9726,0.9444
+learning curve,TF-IDF,10000,Q2 which task,B-test ELEPHANT,6034,0.9862,0.9931
+learning curve,TF-IDF,10000,Q3 which model,B-test ELEPHANT,6034,0.6654,0.6722
+learning curve,TF-IDF,10000,Q1 is it AI,B-test DIG,9057,0.9164,0.8901
+learning curve,TF-IDF,10000,Q2 which task,B-test DIG,2137,0.5948,0.5936
+learning curve,TF-IDF,10000,Q3 which model,B-test DIG,2137,0.4839,0.4885
+learning curve,TF-IDF,10000,Q1 is it AI,SIG,17375,0.9072,0.8576
+learning curve,TF-IDF,10000,Q2 which task,SIG,14379,0.6164,0.6152
+learning curve,TF-IDF,10000,Q3 which model,SIG,14379,0.4861,0.4869
+learning curve,layer 22,20000,Q1 is it AI,B-val,41567,0.9777,0.9729
+learning curve,layer 22,20000,Q2 which task,B-val,29337,0.9727,0.7387
+learning curve,layer 22,20000,Q3 which model,B-val,29337,0.8714,0.8559
+learning curve,layer 22,20000,Q1 is it AI,B-test,41664,0.9778,0.9728
+learning curve,layer 22,20000,Q2 which task,B-test,29468,0.9744,0.7568
+learning curve,layer 22,20000,Q3 which model,B-test,29468,0.868,0.8522
+learning curve,layer 22,20000,Q1 is it AI,B-test PEER,25567,0.9927,0.9869
+learning curve,layer 22,20000,Q2 which task,B-test PEER,21297,0.9983,0.9991
+learning curve,layer 22,20000,Q3 which model,B-test PEER,21297,0.9187,0.9194
+learning curve,layer 22,20000,Q1 is it AI,B-test ELEPHANT,7040,0.9896,0.9786
+learning curve,layer 22,20000,Q2 which task,B-test ELEPHANT,6034,0.9881,0.994
+learning curve,layer 22,20000,Q3 which model,B-test ELEPHANT,6034,0.8016,0.8013
+learning curve,layer 22,20000,Q1 is it AI,B-test DIG,9057,0.9262,0.9047
+learning curve,layer 22,20000,Q2 which task,B-test DIG,2137,0.6982,0.6952
+learning curve,layer 22,20000,Q3 which model,B-test DIG,2137,0.5498,0.548
+learning curve,layer 22,20000,Q1 is it AI,SIG,17375,0.9499,0.9161
+learning curve,layer 22,20000,Q2 which task,SIG,14379,0.6846,0.6821
+learning curve,layer 22,20000,Q3 which model,SIG,14379,0.5458,0.5448
+learning curve,TF-IDF,20000,Q1 is it AI,B-val,41567,0.9701,0.9637
+learning curve,TF-IDF,20000,Q2 which task,B-val,29337,0.9717,0.7185
+learning curve,TF-IDF,20000,Q3 which model,B-val,29337,0.8938,0.8694
+learning curve,TF-IDF,20000,Q1 is it AI,B-test,41664,0.9695,0.9629
+learning curve,TF-IDF,20000,Q2 which task,B-test,29468,0.9706,0.7124
+learning curve,TF-IDF,20000,Q3 which model,B-test,29468,0.8894,0.8642
+learning curve,TF-IDF,20000,Q1 is it AI,B-test PEER,25567,0.9837,0.9707
+learning curve,TF-IDF,20000,Q2 which task,B-test PEER,21297,0.9997,0.9998
+learning curve,TF-IDF,20000,Q3 which model,B-test PEER,21297,0.9521,0.9522
+learning curve,TF-IDF,20000,Q1 is it AI,B-test ELEPHANT,7040,0.9801,0.9596
+learning curve,TF-IDF,20000,Q2 which task,B-test ELEPHANT,6034,0.9889,0.9944
+learning curve,TF-IDF,20000,Q3 which model,B-test ELEPHANT,6034,0.79,0.7931
+learning curve,TF-IDF,20000,Q1 is it AI,B-test DIG,9057,0.9214,0.8977
+learning curve,TF-IDF,20000,Q2 which task,B-test DIG,2137,0.6294,0.6281
+learning curve,TF-IDF,20000,Q3 which model,B-test DIG,2137,0.5452,0.5475
+learning curve,TF-IDF,20000,Q1 is it AI,SIG,17375,0.9333,0.8925
+learning curve,TF-IDF,20000,Q2 which task,SIG,14379,0.6375,0.6356
+learning curve,TF-IDF,20000,Q3 which model,SIG,14379,0.5375,0.537
+learning curve,layer 22,40164,Q1 is it AI,B-val,41567,0.9809,0.9768
+learning curve,layer 22,40164,Q2 which task,B-val,29337,0.9749,0.7584
+learning curve,layer 22,40164,Q3 which model,B-val,29337,0.896,0.8823
+learning curve,layer 22,40164,Q1 is it AI,B-test,41664,0.9805,0.9761
+learning curve,layer 22,40164,Q2 which task,B-test,29468,0.9756,0.7664
+learning curve,layer 22,40164,Q3 which model,B-test,29468,0.8947,0.8813
+learning curve,layer 22,40164,Q1 is it AI,B-test PEER,25567,0.9947,0.9905
+learning curve,layer 22,40164,Q2 which task,B-test PEER,21297,0.9981,0.999
+learning curve,layer 22,40164,Q3 which model,B-test PEER,21297,0.9385,0.9387
+learning curve,layer 22,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9939,0.9875
+learning curve,layer 22,40164,Q2 which task,B-test ELEPHANT,6034,0.9911,0.9955
+learning curve,layer 22,40164,Q3 which model,B-test ELEPHANT,6034,0.8432,0.8428
+learning curve,layer 22,40164,Q1 is it AI,B-test DIG,9057,0.9298,0.9093
+learning curve,layer 22,40164,Q2 which task,B-test DIG,2137,0.7085,0.7052
+learning curve,layer 22,40164,Q3 which model,B-test DIG,2137,0.6032,0.6025
+learning curve,layer 22,40164,Q1 is it AI,SIG,17375,0.9597,0.9314
+learning curve,layer 22,40164,Q2 which task,SIG,14379,0.7022,0.6999
+learning curve,layer 22,40164,Q3 which model,SIG,14379,0.5834,0.5831
+learning curve,TF-IDF,40164,Q1 is it AI,B-val,41567,0.9753,0.97
+learning curve,TF-IDF,40164,Q2 which task,B-val,29337,0.9737,0.7374
+learning curve,TF-IDF,40164,Q3 which model,B-val,29337,0.9167,0.8988
+learning curve,TF-IDF,40164,Q1 is it AI,B-test,41664,0.9737,0.968
+learning curve,TF-IDF,40164,Q2 which task,B-test,29468,0.9717,0.7229
+learning curve,TF-IDF,40164,Q3 which model,B-test,29468,0.9137,0.8949
+learning curve,TF-IDF,40164,Q1 is it AI,B-test PEER,25567,0.987,0.9768
+learning curve,TF-IDF,40164,Q2 which task,B-test PEER,21297,0.9997,0.9998
+learning curve,TF-IDF,40164,Q3 which model,B-test PEER,21297,0.962,0.962
+learning curve,TF-IDF,40164,Q1 is it AI,B-test ELEPHANT,7040,0.9824,0.9643
+learning curve,TF-IDF,40164,Q2 which task,B-test ELEPHANT,6034,0.9887,0.9943
+learning curve,TF-IDF,40164,Q3 which model,B-test ELEPHANT,6034,0.857,0.8575
+learning curve,TF-IDF,40164,Q1 is it AI,B-test DIG,9057,0.9292,0.9075
+learning curve,TF-IDF,40164,Q2 which task,B-test DIG,2137,0.6453,0.6425
+learning curve,TF-IDF,40164,Q3 which model,B-test DIG,2137,0.5924,0.5943
+learning curve,TF-IDF,40164,Q1 is it AI,SIG,17375,0.9455,0.9104
+learning curve,TF-IDF,40164,Q2 which task,SIG,14379,0.6634,0.6623
+learning curve,TF-IDF,40164,Q3 which model,SIG,14379,0.5856,0.5854
