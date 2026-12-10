@@ -2,7 +2,7 @@
 
 Combined project for Applied Machine Learning and Visualization.
 
-Flow: Input text -> Step 1 (AI or Human?) -> Step 2 (which LLM?) / Step 3 (% AI vs Human) -> Streamlit dashboard.
+Flow: Input text -> Q1 (AI or human?) -> Q2 (which writing task?) / Q3 (which LLM?) -> Streamlit app.
 
 ## Structure
 
@@ -10,12 +10,9 @@ Flow: Input text -> Step 1 (AI or Human?) -> Step 2 (which LLM?) / Step 3 (% AI 
 | ---------------------------- | ---------------------------------------------------- |
 | `data/raw`, `data/processed` | Original and cleaned datasets                        |
 | `notebooks/`                 | Experiments only                                     |
-| `src/pipeline/`              | The three steps of the detection flow                |
-| `src/ml/`                    | Preprocess, train, predict, evaluate                 |
-| `src/viz/`                   | Chart and colour helpers                             |
-| `app/`                       | Streamlit UI                                         |
+| `src/ml/`                    | Model training (`train.py`) and the classifier used by the app (`classifier.py`) |
+| `app.py`                     | Streamlit app (see [App](#app) below)                |
 | `artifacts/`                 | Models, metrics, predictions, figures (outputs only) |
-| `tests/`                     | Smoke tests                                          |
 
 > The `data/raw`, `data/processed` rows above come from the original template. The experiment data now lives in `DATA/` (see below).
 
@@ -60,9 +57,33 @@ pip install -r requirements.txt
 
 ```powershell
 python src/ml/train.py --save-model        # train, evaluate, save model to artifacts/
-python src/ml/predict.py --text "Some text" # quick prediction
-streamlit run app/app.py                    # dashboard
-python -m pytest                            # tests
+streamlit run app.py                        # AI Scanner app (http://localhost:8501)
 ```
 
 Datasets are expected in `data/raw/`.
+
+## App
+
+`app.py` is a one-page Streamlit app that answers three questions about a text:
+
+1. Was it written by AI or a human?
+2. If AI, which writing task produced it (generate, polish, rewrite, scratch)?
+3. If AI, which model most likely wrote it?
+
+`.streamlit/config.toml` keeps the app in light mode even when your system uses dark mode.
+
+Paste text into the box on the left. The **Paragraph details** panel on the right updates when you leave
+the box: counts, vocabulary richness, key words, word-length mix, a sentence-size donut (short 1–8,
+medium 9–20, long 21+ words) and sentence rhythm.
+
+Select **Scan** to see the answers. Question 1 gets a verdict ring, a dot grid of how each word "voted",
+the strongest signal words, the text highlighted word by word (green = pushes toward human, coral =
+toward AI), a word tug-of-war, and a sentence heatmap that quotes the most AI-like and most human-like
+sentence. Questions 2 and 3 appear as cards below.
+
+Word strengths come straight from the logistic-regression weights on the TF-IDF features the model
+actually sees. The model reads only the first 150 words; anything after that is greyed out.
+
+The app uses `src/ml/classifier.py`, `SPARSE_REPRESENTATION/tfidf_clean.joblib`,
+`MODELS/lr_baseline_5class_clean.joblib` (questions 1 and 2) and
+`MODELS/lr_baseline_q3_6class_clean.joblib` (question 3).
