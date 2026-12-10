@@ -8,3 +8,5 @@ streamlit
 pytest
 ftfy
 pylatexenc
+torch
+transformers
