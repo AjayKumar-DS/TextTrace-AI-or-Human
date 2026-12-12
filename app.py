@@ -1007,7 +1007,7 @@ small {{color:{MUTED}}}
 .stMainBlockContainer > div > div {{gap:1.4rem}}
 /* top row: text box on the left, All at a glance on the right. The row fills the first screen (so the detector
    switch below is only seen after scrolling) and both panels are equally tall; the text box takes the spare height */
-[data-testid="stHorizontalBlock"]:has(.st-key-editor) {{min-height:calc(100vh - 9.5rem);align-items:stretch}}
+[data-testid="stHorizontalBlock"]:has(.st-key-editor) {{min-height:calc(100vh - 12rem);align-items:stretch}}
 [data-testid="stColumn"]:has(.st-key-editor), [data-testid="stColumn"]:has(.glance) {{display:flex;flex-direction:column}}
 [data-testid="stColumn"]:has(.st-key-editor) div:has(.st-key-editor),
 [data-testid="stColumn"]:has(.glance) div:has(.glance) {{flex:1 1 auto;display:flex;flex-direction:column}}
@@ -1046,7 +1046,7 @@ small {{color:{MUTED}}}
     font-weight:600}}
 .cloud {{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .65rem;line-height:1.15;
     min-height:7.5rem;padding:.2rem .4rem}}
-.wcloud {{display:block;width:100%;height:auto;max-height:15rem;object-fit:contain}}
+.wcloud {{display:block;width:100%;height:auto;max-height:clamp(7rem,100vh - 43rem,15rem);object-fit:contain}}
 .dash {{color:#B9AC97;font-size:1.4rem;font-weight:600}}
 .ggrid {{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}}
 .gnum {{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}}
@@ -1066,7 +1066,7 @@ small {{color:{MUTED}}}
 @media (max-width:1100px) {{.ggrid {{grid-template-columns:1fr}} .stats {{grid-template-columns:repeat(2,1fr)}}}}
 /* detector bar: in place first; floats at the top with a frosted-glass look once scrolled past (FLOAT_JS) */
 .st-key-dbar_js {{position:absolute!important;width:0;height:0;overflow:hidden}}
-.st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:.6rem auto 0}}
+.st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:4rem auto 0}}
 .st-key-detector_bar {{background:{PAPER};border:1px solid {LINE};padding:1rem 1.3rem;align-items:center;
     gap:.5rem!important;text-align:center;box-shadow:0 1px 2px #3b2a1a0f}}
 .st-key-detector_bar [data-testid="stButtonGroup"] {{display:flex;justify-content:center}}
