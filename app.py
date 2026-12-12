@@ -182,6 +182,7 @@ def sliding_switch_css(key, tags):
     display:grid;place-items:center}}
 {group} > button:not({chosen})::before {{content:"";position:absolute;left:.8rem;top:50%;transform:translateY(-50%);
     width:1rem;height:1rem;border-radius:50%;border:2px solid #B9AC97}}
+.st-key-detector_bar {group} > button {{transition:background .25s ease,color .25s ease,min-height .35s ease}}
 .st-key-detector_bar.floating {group} > button {{min-height:2.6rem}}
 .st-key-detector_bar.floating {group} > button::after {{display:none}}
 @media (prefers-reduced-motion:reduce) {{{group}::before {{transition:none}}}}
@@ -274,7 +275,8 @@ def truth_chip(question, predicted, scanned):
     return f'<span class="truth {"ok" if ok else "bad"}">SIG label: {shown} {"✓" if ok else "✗"}</span>'
 
 
-# Makes the detector bar float at the top of the window once its own place has scrolled out of view above.
+# Makes the detector bar stick to the top of the window as soon as its own place reaches the top edge, where CSS
+# shrinks it into a small frosted-glass bar.
 # Runs in a 1-pixel st.iframe (same origin as the app, hidden by CSS) and works on the parent page: it toggles
 # .floating on the bar and .dbar-float on <body> (the fade layer), and keeps the bar's place with min-height so the
 # page does not jump. Each new copy of the script removes the listeners of the previous one.
@@ -288,7 +290,7 @@ FLOAT_JS = """<script>
     if (!bar) { doc.body.classList.remove('dbar-float'); return; }
     const floating = bar.classList.contains('floating');
     if (!floating) wrap.dataset.h = wrap.offsetHeight;
-    const past = wrap.getBoundingClientRect().top + Number(wrap.dataset.h) < 0;
+    const past = wrap.getBoundingClientRect().top < 13;  // 13px = the bar's fixed top (.8rem)
     if (past !== floating) {
       wrap.style.minHeight = past ? wrap.dataset.h + 'px' : '';
       bar.classList.toggle('floating', past);
@@ -1066,24 +1068,28 @@ small {{color:{MUTED}}}
 @media (max-width:1100px) {{.ggrid {{grid-template-columns:1fr}} .stats {{grid-template-columns:repeat(2,1fr)}}}}
 /* detector bar: in place first; floats at the top with a frosted-glass look once scrolled past (FLOAT_JS) */
 .st-key-dbar_js {{position:absolute!important;width:0;height:0;overflow:hidden}}
-.st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:4rem auto 0}}
-.st-key-detector_bar {{background:{PAPER};border:1px solid {LINE};padding:1rem 1.3rem;align-items:center;
-    gap:.5rem!important;text-align:center;box-shadow:0 1px 2px #3b2a1a0f}}
+.st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:4rem auto 2rem}}
+/* a deeper beige band with a soft shadow, so it reads as a control and not as one more panel */
+.st-key-detector_bar {{width:100%;background:#D8CCB6;border:1px solid #C5B59A;padding:1rem 1.3rem;align-items:center;
+    gap:.5rem!important;text-align:center;box-shadow:0 8px 22px #3b2a1a26,inset 0 1px 0 #ffffff66;
+    transition:width .35s ease,padding .35s ease,gap .35s ease,background-color .35s ease,border-color .35s ease,
+    box-shadow .35s ease,border-radius .35s ease}}
+.st-key-detector_bar [data-testid="stMarkdownContainer"] {{margin-bottom:0!important}}
 .st-key-detector_bar [data-testid="stButtonGroup"] {{display:flex;justify-content:center}}
-.dkicker, .dnote {{text-align:center}}
-.dkicker {{color:{MUTED};font-size:.92rem}}
+.st-key-detector_bar [data-testid="stButtonGroup"] > div:has(> button) {{background:#F2ECE1;
+    box-shadow:inset 0 1px 2px #3b2a1a1f;transition:background-color .35s ease}}
+.dkicker, .dnote {{text-align:center;max-height:6rem;overflow:hidden;transition:max-height .3s ease,opacity .25s ease}}
+.dkicker {{color:#4F463B;font-size:.92rem}}
 .dkicker b {{color:{INK};font-size:1.02rem}}
-.dnote p {{margin:0 0 .3rem;color:{MUTED};font-size:.86rem;line-height:1.45}}
-.sigtag {{display:inline-block;font-size:.75rem;font-weight:700;color:{ACCENT_D};background:#EFE6D6;padding:.15rem .7rem}}
+.dnote p {{margin:0 0 .3rem;color:#4F463B;font-size:.86rem;line-height:1.45}}
+.sigtag {{display:inline-block;font-size:.75rem;font-weight:700;color:{ACCENT_D};background:#F2ECE1;padding:.15rem .7rem}}
+/* floating: sticks at the top from the moment it reaches it, then shrinks into a frosted-glass pill */
 .st-key-detector_bar.floating {{position:fixed;left:50%;top:.8rem;transform:translateX(-50%);z-index:1000;
-    width:min(94vw,34rem);margin:0;padding:.4rem;background:rgba(251,248,242,.55);
+    width:min(94vw,34rem);margin:0;padding:.4rem;gap:0!important;background:rgba(251,248,242,.55);
     -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
-    border:1px solid rgba(255,255,255,.7);
-    box-shadow:0 14px 34px rgba(59,42,26,.22),inset 0 1px 0 rgba(255,255,255,.85);animation:dbar-in .3s ease both}}
-.st-key-detector_bar.floating .dkicker, .st-key-detector_bar.floating .dnote {{display:none}}
+    border-color:rgba(255,255,255,.7);box-shadow:0 14px 34px rgba(59,42,26,.22),inset 0 1px 0 rgba(255,255,255,.85)}}
+.st-key-detector_bar.floating .dkicker, .st-key-detector_bar.floating .dnote {{max-height:0;opacity:0}}
 .st-key-detector_bar.floating [data-testid="stButtonGroup"] > div:has(> button) {{background:rgba(234,227,214,.5)}}
-@keyframes dbar-in {{from {{opacity:0;transform:translate(-50%,-18px) scale(.97)}}
-    to {{opacity:1;transform:translate(-50%,0) scale(1)}}}}
 body.dbar-float::after {{content:"";position:fixed;left:0;right:0;top:0;height:7.5rem;pointer-events:none;
     z-index:999;background:linear-gradient(to top,rgba(230,223,210,0),rgba(230,223,210,.75) 40%,
     rgba(230,223,210,.97) 75%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -1097,7 +1103,8 @@ body.dbar-float::after {{content:"";position:fixed;left:0;right:0;top:0;height:7
     display:flex;flex-direction:column}}
 [data-testid="stColumn"]:has([class*="st-key-card_"]) {{display:flex;flex-direction:column}}
 [class*="st-key-card_"] {{flex:1 1 auto}}
-@media (prefers-reduced-motion:reduce) {{.st-key-detector_bar.floating, body.dbar-float::after {{animation:none}}}}
+@media (prefers-reduced-motion:reduce) {{.st-key-detector_bar, .dkicker, .dnote, body.dbar-float::after {{
+    animation:none;transition:none}}}}
 /* question sections: number, title, then the likely-human flag and SIG chip at the right end */
 .st-key-q1, .st-key-q2, .st-key-q3 {{background:{PAPER};border:1px solid {LINE};padding:1.8rem 2rem;
     box-shadow:0 1px 2px #3b2a1a0f;margin-top:.6rem;gap:1.5rem!important}}
