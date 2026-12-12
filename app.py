@@ -1005,7 +1005,18 @@ h1, h2, h3, h4 {{color:{INK}!important}}
 small {{color:{MUTED}}}
 .kicker {{color:{MUTED}}}
 .stMainBlockContainer > div > div {{gap:1.4rem}}
-/* top row: text box on the left, At a glance on the right */
+/* top row: text box on the left, All at a glance on the right. The row fills the first screen (so the detector
+   switch below is only seen after scrolling) and both panels are equally tall; the text box takes the spare height */
+[data-testid="stHorizontalBlock"]:has(.st-key-editor) {{min-height:calc(100vh - 9.5rem);align-items:stretch}}
+[data-testid="stColumn"]:has(.st-key-editor), [data-testid="stColumn"]:has(.glance) {{display:flex;flex-direction:column}}
+[data-testid="stColumn"]:has(.st-key-editor) div:has(.st-key-editor),
+[data-testid="stColumn"]:has(.glance) div:has(.glance) {{flex:1 1 auto;display:flex;flex-direction:column}}
+.st-key-editor, .glance {{flex:1 1 auto}}
+[data-testid="stMarkdownContainer"]:has(> .glance) {{margin-bottom:0!important}}
+.glance .cloudcard {{flex:1 1 auto;display:flex;flex-direction:column}}
+.glance .cloudcard .cloud {{flex:1 1 auto}}
+.st-key-editor div:has(textarea) {{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}}
+.st-key-editor textarea {{flex:1 1 auto;height:auto!important;min-height:16rem}}
 .st-key-editor, .glance {{background:{PAPER};border:1px solid {LINE};padding:1.3rem 1.4rem!important;
     box-shadow:0 1px 2px #3b2a1a0f}}
 .st-key-editor {{gap:.8rem!important}}
