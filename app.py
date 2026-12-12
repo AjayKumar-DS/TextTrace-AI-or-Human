@@ -1,4 +1,6 @@
+import base64
 import hashlib
+import io
 import re
 from collections import Counter
 from datetime import datetime
@@ -8,7 +10,9 @@ from statistics import mean, pstdev
 
 import numpy as np
 import pandas as pd
+import matplotlib
 import streamlit as st
+from wordcloud import WordCloud
 
 from src.ml.classifier import TextClassifier
 from src.ml.reading_path import (
@@ -270,7 +274,7 @@ def truth_chip(question, predicted, scanned):
     return f'<span class="truth {"ok" if ok else "bad"}">SIG label: {shown} {"✓" if ok else "✗"}</span>'
 
 
-# Makes the detector bar float at the bottom of the window once its own place has scrolled out of view above.
+# Makes the detector bar float at the top of the window once its own place has scrolled out of view above.
 # Runs in a 1-pixel st.iframe (same origin as the app, hidden by CSS) and works on the parent page: it toggles
 # .floating on the bar and .dbar-float on <body> (the fade layer), and keeps the bar's place with min-height so the
 # page does not jump. Each new copy of the script removes the listeners of the previous one.
@@ -305,8 +309,8 @@ FLOAT_JS = """<script>
 
 
 def detector_bar(scanned):
-    """Bar above the results: one switch for all three questions. It sits in place first and floats at the bottom
-    of the window after it scrolls away (FLOAT_JS)."""
+    """Bar above the results: one switch for all three questions. It sits in place first and floats at the top of
+    the window after it scrolls away (FLOAT_JS)."""
     names = list(DETECTORS)
     st.markdown(sliding_switch_css("detector", [DETECTORS[d]["tag"] for d in names]), unsafe_allow_html=True)
     truth = st.session_state.get("truth")
@@ -759,8 +763,27 @@ def q1_html(text, chunks, scores, p_human, is_ai):
 </div>"""
 
 
+CLOUD_FONT = str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans-Bold.ttf")
+CLOUD_SHADES = ["#4E3A27", "#6B5038", "#8A6A4B", "#A88A68", "#C2A988"]  # umber family, darkest = most used
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def word_cloud_uri(freqs):
+    """Word cloud picture (the `wordcloud` package) for ((word, count), ...), as a PNG data URI. Bigger = used
+    more; the five most used words get the darkest shade."""
+    rank = {w: r for r, (w, _) in enumerate(freqs)}
+    cloud = WordCloud(
+        width=760, height=300, scale=2, mode="RGBA", background_color=None, font_path=CLOUD_FONT,
+        prefer_horizontal=0.85, relative_scaling=0.45, min_font_size=9, margin=4, random_state=7,
+        color_func=lambda word, **_: CLOUD_SHADES[min(rank[word] // 5, len(CLOUD_SHADES) - 1)],
+    ).generate_from_frequencies(dict(freqs))
+    buf = io.BytesIO()
+    cloud.to_image().save(buf, format="PNG", optimize=True)
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
 def glance_html(text):
-    """'At a glance' panel beside the text box: counts, a key-word cloud and four small measures of how the text is
+    """'All at a glance' panel beside the text box: counts, a key-word cloud and four small measures of how the text is
     built. Before anything is typed every figure is a dash."""
     labels = ("paragraphs", "sentences / lines", "words", "unique words")
     titles = ("Vocabulary richness", "Sentence rhythm", "Word length mix", "Sentence sizes")
@@ -770,7 +793,7 @@ def glance_html(text):
         stats = "".join(f'<div class="stat"><b>{n}</b>{label}</div>' for n, label in zip(counts, labels))
         cards = "".join(f'<div class="gcard"><h3>{t}</h3>{b}</div>' for t, b in zip(titles, blocks))
         return (
-            f'<section class="glance"><h2>At a glance</h2><div class="stats">{stats}</div>'
+            f'<section class="glance"><h2>All at a glance</h2><div class="stats">{stats}</div>'
             f'<div class="gcard cloudcard"><h3>Key words</h3><div class="cloud">{cloud}</div></div>'
             f'<div class="ggrid">{cards}</div></section>'
         )
@@ -786,24 +809,12 @@ def glance_html(text):
     content = [w for w in words if w not in STOPWORDS and len(w) > 1]
     counts = [len(paragraphs), len(lengths), len(words), len(set(words))]
 
-    # Word cloud: the 30 most used meaningful words, size by count, the biggest in the middle.
-    top = Counter(content).most_common(30)
-    arranged = []
-    for i, item in enumerate(top):
-        if i % 2:
-            arranged.insert(0, item)
-        else:
-            arranged.append(item)
-    peak_n = top[0][1] if top else 1
-    shades = ["#5F4730", "#7A5C3E", "#9A7B58", "#B39A7A"]
-    rank = {w: r for r, (w, _) in enumerate(top)}  # 0 = most used; darker shade for the top words
+    # Word cloud of the 60 most used meaningful words (filler words like "the" are left out).
+    top = tuple(Counter(content).most_common(60))
     cloud = (
-        "".join(
-            f'<span style="font-size:{0.8 + 1.7 * (n / peak_n) ** 0.8:.2f}rem;color:{shades[min(rank[w] // 4, 3)]}" '
-            f'title="{escape(w)}: used {n}×">{escape(w)}</span>'
-            for w, n in arranged
-        )
-        or '<span class="dash">–</span>'
+        f'<img class="wcloud" src="{word_cloud_uri(top)}" alt="Word cloud of the most used words">'
+        if top
+        else '<span class="dash">–</span>'
     )
 
     richness = 100 * len(set(content)) / len(content) if content else 0
@@ -1024,7 +1035,7 @@ small {{color:{MUTED}}}
     font-weight:600}}
 .cloud {{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 .65rem;line-height:1.15;
     min-height:7.5rem;padding:.2rem .4rem}}
-.cloud span {{font-weight:700;letter-spacing:-.01em;cursor:default}}
+.wcloud {{display:block;width:100%;height:auto;max-height:15rem;object-fit:contain}}
 .dash {{color:#B9AC97;font-size:1.4rem;font-weight:600}}
 .ggrid {{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}}
 .gnum {{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}}
@@ -1042,7 +1053,7 @@ small {{color:{MUTED}}}
 .rhythm i {{flex:1;max-width:1.2rem;min-height:2px;border-radius:2px 2px 0 0;background:{VIOLET}}}
 .rhythm em {{position:absolute;left:0;right:0;border-top:1.5px dashed {INK};pointer-events:none}}
 @media (max-width:1100px) {{.ggrid {{grid-template-columns:1fr}} .stats {{grid-template-columns:repeat(2,1fr)}}}}
-/* detector bar: in place first; floats at the bottom with a frosted-glass look once scrolled past (FLOAT_JS) */
+/* detector bar: in place first; floats at the top with a frosted-glass look once scrolled past (FLOAT_JS) */
 .st-key-dbar_js {{position:absolute!important;width:0;height:0;overflow:hidden}}
 .st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:.6rem auto 0}}
 .st-key-detector_bar {{background:{PAPER};border:1px solid {LINE};padding:1rem 1.3rem;align-items:center;
@@ -1053,21 +1064,29 @@ small {{color:{MUTED}}}
 .dkicker b {{color:{INK};font-size:1.02rem}}
 .dnote p {{margin:0 0 .3rem;color:{MUTED};font-size:.86rem;line-height:1.45}}
 .sigtag {{display:inline-block;font-size:.75rem;font-weight:700;color:{ACCENT_D};background:#EFE6D6;padding:.15rem .7rem}}
-.st-key-detector_bar.floating {{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:1000;
+.st-key-detector_bar.floating {{position:fixed;left:50%;top:.8rem;transform:translateX(-50%);z-index:1000;
     width:min(94vw,34rem);margin:0;padding:.4rem;background:rgba(251,248,242,.55);
     -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
     border:1px solid rgba(255,255,255,.7);
     box-shadow:0 14px 34px rgba(59,42,26,.22),inset 0 1px 0 rgba(255,255,255,.85);animation:dbar-in .3s ease both}}
 .st-key-detector_bar.floating .dkicker, .st-key-detector_bar.floating .dnote {{display:none}}
 .st-key-detector_bar.floating [data-testid="stButtonGroup"] > div:has(> button) {{background:rgba(234,227,214,.5)}}
-@keyframes dbar-in {{from {{opacity:0;transform:translate(-50%,14px)}} to {{opacity:1;transform:translate(-50%,0)}}}}
-body.dbar-float::after {{content:"";position:fixed;left:0;right:0;bottom:0;height:9rem;pointer-events:none;
-    z-index:999;background:linear-gradient(to bottom,rgba(230,223,210,0),rgba(230,223,210,.75) 40%,
+@keyframes dbar-in {{from {{opacity:0;transform:translate(-50%,-18px) scale(.97)}}
+    to {{opacity:1;transform:translate(-50%,0) scale(1)}}}}
+body.dbar-float::after {{content:"";position:fixed;left:0;right:0;top:0;height:7.5rem;pointer-events:none;
+    z-index:999;background:linear-gradient(to top,rgba(230,223,210,0),rgba(230,223,210,.75) 40%,
     rgba(230,223,210,.97) 75%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-    -webkit-mask-image:linear-gradient(to bottom,transparent,black 45%);mask-image:linear-gradient(to bottom,transparent,black 45%)}}
-/* room under the last section so the floating bar never covers it at the end of the page */
-.stMainBlockContainer {{padding-bottom:11rem!important}}
-@media (prefers-reduced-motion:reduce) {{.st-key-detector_bar.floating {{animation:none}}}}
+    -webkit-mask-image:linear-gradient(to top,transparent,black 45%);mask-image:linear-gradient(to top,transparent,black 45%);
+    animation:fade-in .3s ease both}}
+@keyframes fade-in {{from {{opacity:0}} to {{opacity:1}}}}
+.stMainBlockContainer {{padding-bottom:5rem!important}}
+/* boxes side by side (Q2, Q3, Q1 with NN): both boxes as tall as the taller one */
+[data-testid="stColumn"]:has([class*="st-key-card_"]) div:has(> [class*="st-key-card_"]),
+[data-testid="stColumn"]:has([class*="st-key-card_"]) div:has(> div > [class*="st-key-card_"]) {{flex:1 1 auto;
+    display:flex;flex-direction:column}}
+[data-testid="stColumn"]:has([class*="st-key-card_"]) {{display:flex;flex-direction:column}}
+[class*="st-key-card_"] {{flex:1 1 auto}}
+@media (prefers-reduced-motion:reduce) {{.st-key-detector_bar.floating, body.dbar-float::after {{animation:none}}}}
 /* question sections: number, title, then the likely-human flag and SIG chip at the right end */
 .st-key-q1, .st-key-q2, .st-key-q3 {{background:{PAPER};border:1px solid {LINE};padding:1.8rem 2rem;
     box-shadow:0 1px 2px #3b2a1a0f;margin-top:.6rem;gap:1.5rem!important}}

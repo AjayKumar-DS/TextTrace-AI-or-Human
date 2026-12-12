@@ -10,3 +10,4 @@ ftfy
 pylatexenc
 torch
 transformers
+wordcloud
