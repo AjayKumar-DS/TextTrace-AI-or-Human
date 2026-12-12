@@ -902,6 +902,8 @@ st.set_page_config(page_title="AI Scanner", layout="wide")
 st.markdown(
     f"""
 <style>
+/* title font (needs internet; falls back to Source Sans Pro); @import must stay the first rule */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap');
 header, footer {{visibility:hidden}}
 .stApp {{background:{PAGE};color:#2F2A23}}
 .stMainBlockContainer {{max-width:none!important;padding:clamp(2rem,6vh,4rem) clamp(.85rem,1.6vw,2rem)!important}}
@@ -1004,7 +1006,13 @@ small {{color:#6E6457;font-size:.8rem;line-height:1.4;display:block;margin-top:.
 .answer-bar + small {{display:block;margin-top:1.1rem!important}}
 .wnote {{margin-top:.5rem!important}}
 .waffle i {{cursor:help}}
-.apptitle {{text-align:center;font-size:clamp(2.4rem,3.4vw,3.3rem)!important;font-weight:800;color:#2F2A23;letter-spacing:-.02em;margin:.4rem 0 .2rem!important;padding:0!important}}
+/* title: Bricolage Grotesque (Google Fonts, @import at the top of this block), centred, with room below it */
+.apptitle {{display:block;width:100%;text-align:center!important;
+    font-family:"Bricolage Grotesque","Source Sans Pro",sans-serif!important;font-optical-sizing:auto;
+    font-size:clamp(2.8rem,4.2vw,4.2rem)!important;font-weight:800!important;line-height:1!important;
+    color:#2F2A23;letter-spacing:-.035em;margin:0 0 1.6rem!important;padding:0!important}}
+/* the page's scroll area (stMain, tabindex=0) drew a dark 3px focus frame around everything after a key press */
+[data-testid="stMain"]:focus, [data-testid="stMain"]:focus-visible {{outline:none!important}}
 /* ===== beige family: deeper page, beige boxes, umber buttons ===== */
 .stApp {{background:{PAGE};color:{INK}}}
 h1, h2, h3, h4 {{color:{INK}!important}}
@@ -1013,7 +1021,7 @@ small {{color:{MUTED}}}
 .stMainBlockContainer > div > div {{gap:1.4rem}}
 /* top row: text box on the left, All at a glance on the right. The row fills the first screen (so the detector
    switch below is only seen after scrolling) and both panels are equally tall; the text box takes the spare height */
-[data-testid="stHorizontalBlock"]:has(.st-key-editor) {{min-height:calc(100vh - 12rem);align-items:stretch}}
+[data-testid="stHorizontalBlock"]:has(.st-key-editor) {{min-height:calc(100vh - 14rem);align-items:stretch}}
 [data-testid="stColumn"]:has(.st-key-editor), [data-testid="stColumn"]:has(.glance) {{display:flex;flex-direction:column}}
 [data-testid="stColumn"]:has(.st-key-editor) div:has(.st-key-editor),
 [data-testid="stColumn"]:has(.glance) div:has(.glance) {{flex:1 1 auto;display:flex;flex-direction:column}}
