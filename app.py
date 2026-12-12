@@ -242,14 +242,13 @@ def logo(model, size="1.1rem"):
 
 
 def answer_banner(answer, pct, color, final, order, colors, extra="", icons=False):
-    """Big answer with its probability, then every class as a small chip, highest first. With icons=True (Q3) the
-    model logos replace the names."""
+    """Big answer with its probability, then every class as a small chip, highest first. With icons=True (Q3) each
+    model's logo stands in front of its name in place of the colour dot."""
     chips = "".join(
-        f'<span class="mchip" style="--m:{colors[c]}" title="{c}">'
-        f'{logo(c) if icons else f"<i></i>{c}"}<b>{final[c]:.0%}</b></span>'
+        f'<span class="mchip" style="--m:{colors[c]}">{logo(c) if icons else "<i></i>"}{c}<b>{final[c]:.0%}</b></span>'
         for c in sorted(order, key=lambda c: -final[c])
     )
-    big = logo(answer, "3rem") if icons else escape(answer.upper())
+    big = (logo(answer, "2.4rem") if icons else "") + escape(answer.upper())
     return (
         f'<div class="answer-bar"><div class="ans-head" style="--m:{color}"><span class="big">{big}'
         f'</span><span class="pct">{pct:.0%}</span></div><div class="mchips">{chips}</div>{extra}</div>'
@@ -267,7 +266,7 @@ def truth_chip(question, predicted, scanned):
         3: truth["model"] or "human-written",
     }[question]
     ok = real == predicted
-    shown = logo(real) if question == 3 and real in MODEL_ICONS else f"<b>{real}</b>"
+    shown = (logo(real) if question == 3 and real in MODEL_ICONS else "") + f"<b>{real}</b>"
     return f'<span class="truth {"ok" if ok else "bad"}">SIG label: {shown} {"✓" if ok else "✗"}</span>'
 
 
@@ -466,10 +465,11 @@ def q3_section(detector, scanned, q3, is_ai, c5_human=0.0):
     final = q3.final()
     model = max(final, key=final.get)
     changes = " → ".join(
-        f'{logo(m, "1.05rem")} (word {i + 1})' for i, m in stable_turning_points(q3)
+        f'{logo(m, "1.05rem")}<b style="color:{MODEL_COLORS[m]}">{m}</b> (word {i + 1})'
+        for i, m in stable_turning_points(q3)
     )
     legend = "".join(
-        f'<span style="--m:{MODEL_COLORS[m]}"><i></i>{logo(m, "1.2rem")}</span>' for m in MODEL_ORDER
+        f'<span style="color:{MODEL_COLORS[m]}">{logo(m, "1.15rem")}{m}</span>' for m in MODEL_ORDER
     )
     with st.container(key="q3"):
         st.markdown(
@@ -790,7 +790,10 @@ def glance_html(text):
     top = Counter(content).most_common(30)
     arranged = []
     for i, item in enumerate(top):
-        arranged.insert(0, item) if i % 2 else arranged.append(item)
+        if i % 2:
+            arranged.insert(0, item)
+        else:
+            arranged.append(item)
     peak_n = top[0][1] if top else 1
     shades = ["#5F4730", "#7A5C3E", "#9A7B58", "#B39A7A"]
     rank = {w: r for r, (w, _) in enumerate(top)}  # 0 = most used; darker shade for the top words
@@ -1059,7 +1062,11 @@ small {{color:{MUTED}}}
 .st-key-detector_bar.floating [data-testid="stButtonGroup"] > div:has(> button) {{background:rgba(234,227,214,.5)}}
 @keyframes dbar-in {{from {{opacity:0;transform:translate(-50%,14px)}} to {{opacity:1;transform:translate(-50%,0)}}}}
 body.dbar-float::after {{content:"";position:fixed;left:0;right:0;bottom:0;height:9rem;pointer-events:none;
-    z-index:999;background:linear-gradient(to bottom,rgba(230,223,210,0),rgba(230,223,210,.92) 70%)}}
+    z-index:999;background:linear-gradient(to bottom,rgba(230,223,210,0),rgba(230,223,210,.75) 40%,
+    rgba(230,223,210,.97) 75%);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    -webkit-mask-image:linear-gradient(to bottom,transparent,black 45%);mask-image:linear-gradient(to bottom,transparent,black 45%)}}
+/* room under the last section so the floating bar never covers it at the end of the page */
+.stMainBlockContainer {{padding-bottom:11rem!important}}
 @media (prefers-reduced-motion:reduce) {{.st-key-detector_bar.floating {{animation:none}}}}
 /* question sections: number, title, then the likely-human flag and SIG chip at the right end */
 .st-key-q1, .st-key-q2, .st-key-q3 {{background:{PAPER};border:1px solid {LINE};padding:1.8rem 2rem;
@@ -1078,13 +1085,14 @@ body.dbar-float::after {{content:"";position:fixed;left:0;right:0;bottom:0;heigh
 .hdot {{flex:none;width:.8rem;height:.8rem;border-radius:50%;background:{AMBER};box-shadow:0 0 0 4px #d9922e33}}
 /* model logos (Q3) */
 .logo {{display:inline-block;vertical-align:middle;object-fit:contain}}
-.ans-head .big .logo {{display:block}}
+.ans-head .big {{display:inline-flex;align-items:center;gap:.6rem}}
+.ans-head .big .logo {{width:2.4rem!important;height:2.4rem!important;max-width:none}}
 .ans-head {{align-items:center}}
+.mchip .logo {{width:1rem!important;height:1rem!important}}
 .mchip {{gap:.35rem}}
 small.path .logo, .truth .logo {{vertical-align:-.25rem;margin:0 .1rem}}
 .ilegend {{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.2rem;margin-top:-.6rem}}
-.ilegend span {{display:inline-flex;align-items:center;gap:.35rem}}
-.ilegend i {{width:.8rem;height:.8rem;border-radius:3px;background:var(--m)}}
+.ilegend span {{display:inline-flex;align-items:center;gap:.35rem;font-size:.9rem;font-weight:700}}
 .waffle .calm, .key .calm {{background:#E2D9C9}}
 /* corners: smaller, Mac-like radii (panels 14, boxes 12, text box 10, buttons 8, chips 6) */
 .st-key-editor, .glance, .st-key-q1, .st-key-q2, .st-key-q3, .st-key-detector_bar {{border-radius:14px!important}}

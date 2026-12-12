@@ -96,7 +96,7 @@ def polygon_figure(
     max_frames: int = 60,
     icons: dict | None = None,
 ) -> go.Figure:
-    """`icons` (class -> image URI): show a logo at each corner and in the final label instead of the class name."""
+    """`icons` (class -> image URI): each corner shows the class logo in place of the coloured dot; the name stays."""
     P = _ordered(path, order)
     n_class = len(order)
     angle = (
@@ -137,11 +137,12 @@ def polygon_figure(
             go.Scatter(
                 x=[x],
                 y=[y],
-                mode="markers" if icons else "markers+text",
+                mode="markers+text",
                 text=[f"<b>{c}</b>"],
                 textposition=_label_position(x, y),
                 marker=dict(
-                    size=26, color=colors[c], line=dict(color=CARD, width=3)
+                    size=26, color=CARD if icons else colors[c], line=dict(color=CARD, width=3),
+                    opacity=0 if icons else 1,
                 ),
                 textfont=dict(size=14, color=colors[c]),
                 hoverinfo="skip",
@@ -246,19 +247,13 @@ def polygon_figure(
         ],
     )
     if icons:
-        # logo just outside each corner (names are not shown), and a logo in the final label
+        # the logo sits on the corner, where the coloured dot was; the name stays beside it
         for (x, y), c in zip(V, order):
             fig.add_layout_image(
-                source=icons[c], xref="x", yref="y", x=1.2 * x, y=1.2 * y, sizex=0.2, sizey=0.2,
+                source=icons[c], xref="x", yref="y", x=x, y=y, sizex=0.17, sizey=0.17,
                 xanchor="center", yanchor="middle", layer="above",
             )
-        fig.add_layout_image(
-            source=icons[final], xref="paper", yref="paper", x=0.885, y=0.02, sizex=0.075, sizey=0.075,
-            xanchor="right", yanchor="bottom", layer="above",
-        )
-        label = f"final{' ' * 9}<span style='color:{colors[final]}'><b>{P[-1, lead[-1]]:.0%}</b></span>"
-    else:
-        label = f"final  <span style='color:{colors[final]}'><b>{final.upper()}  {P[-1, lead[-1]]:.0%}</b></span>"
+    label = f"final  <span style='color:{colors[final]}'><b>{final.upper()}  {P[-1, lead[-1]]:.0%}</b></span>"
     fig.add_annotation(
         x=1.0,
         y=0.02,
@@ -276,8 +271,8 @@ def polygon_figure(
 def stream_figure(
     path: ReadingPath, order: list[str], colors: dict, height: int = 470, icons: dict | None = None
 ) -> go.Figure:
-    """`icons` (class -> image URI): logos replace the class names in the change labels; the legend is hidden
-    (the app draws a logo legend under the chart)."""
+    """`icons` (class -> image URI): the plotly legend is hidden because the app draws one with logos under the
+    chart."""
     P = _ordered(path, order)
     x = np.arange(1, len(P) + 1)
     fig = go.Figure()
@@ -310,9 +305,15 @@ def stream_figure(
     if path.spans and len(path.spans) > 1:
         for k, (a, b) in enumerate(path.spans):
             if k:
-                fig.add_vline(x=a + 0.5, line=dict(color=INK, width=1.5, dash="dash"), opacity=0.45)
+                fig.add_shape(
+                    type="line", x0=a + 0.5, x1=a + 0.5, y0=0, y1=100, line=dict(color=INK, width=1.5, dash="dash"),
+                    opacity=0.45,
+                )
             if k % 2:
-                fig.add_vrect(x0=a + 0.5, x1=b + 0.5, fillcolor=INK, opacity=0.07, line_width=0, layer="above")
+                fig.add_vrect(
+                    x0=a + 0.5, x1=b + 0.5, y0=0, y1=100, yref="y", fillcolor=INK, opacity=0.07, line_width=0,
+                    layer="above",
+                )
             fig.add_annotation(
                 x=a + 1, y=2, text=f"part {k + 1}", showarrow=False, xanchor="left", yanchor="bottom",
                 font=dict(size=11, color="white"), bgcolor="rgba(47,42,35,.45)", borderpad=2,
@@ -325,14 +326,9 @@ def stream_figure(
             continue
         last_x = i + 1
         fig.add_annotation(
-            x=i + 1, y=101, text="<b>→</b>" if icons else f"<b>→ {cls}</b>", showarrow=False, yanchor="bottom",
+            x=i + 1, y=101, text=f"<b>→ {cls}</b>", showarrow=False, yanchor="bottom",
             xanchor="left", font=dict(size=12, color=colors[cls]),
         )
-        if icons:
-            fig.add_layout_image(
-                source=icons[cls], xref="x", yref="y", x=i + 1 + 0.035 * len(x), y=101.5, sizex=0.04 * len(x),
-                sizey=7, xanchor="left", yanchor="bottom", layer="above",
-            )
     fig.update_layout(
         height=height,
         margin=dict(l=64, r=20, t=44, b=70),
