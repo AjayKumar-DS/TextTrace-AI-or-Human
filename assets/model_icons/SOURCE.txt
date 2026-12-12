@@ -1,0 +1,2 @@
+Model logos from lobe-icons (https://github.com/lobehub/lobe-icons, MIT licence), @lobehub/icons-static-svg.
+llama uses the Meta logo; gpt_4o uses the OpenAI logo (filled #111111).

@@ -8,6 +8,9 @@ for any detector, today's and future ones.
 - stream_figure: the class probabilities, stacked to 100 %, after every word that was read (used for Q1 and Q3).
 """
 
+import base64
+from pathlib import Path
+
 import numpy as np
 import plotly.graph_objects as go
 
@@ -23,6 +26,12 @@ MODEL_COLORS = {
     "llama": "#F2B705",
     "qwen": "#E03E8C",
 }
+# Logos for the six models (lobe-icons, MIT; see assets/model_icons/SOURCE.txt), as data URIs for <img> and plotly
+_ICON_DIR = Path(__file__).resolve().parents[2] / "assets" / "model_icons"
+MODEL_ICONS = {
+    m: "data:image/svg+xml;base64," + base64.b64encode((_ICON_DIR / f"{m}.svg").read_bytes()).decode()
+    for m in MODEL_ORDER
+}
 # Question 2: human plus the four AI writing tasks, ordered from no AI to all AI around the pentagon
 TASK_ORDER = ["human", "polish", "rewrite", "generate", "scratch"]
 TASK_COLORS = {
@@ -35,15 +44,16 @@ TASK_COLORS = {
 # Question 1
 HUMAN_AI_COLORS = {"human": "#2f9e77", "AI": "#e0675a"}
 
-# cream palette shared with app.py
-CARD = "#FAF8F4"  # figure background (same as the cards around it)
-FILL = "#F1EDE5"  # polygon inside
-GRID = "#E8E2D7"
-FONT = dict(family="Source Sans Pro, sans-serif", color="#253544")
+# beige palette shared with app.py
+CARD = "#FBF8F2"  # figure background (same as the cards around it)
+FILL = "#F2ECE1"  # polygon inside
+GRID = "#E7DFD1"
+INK = "#2F2A23"
+FONT = dict(family="Source Sans Pro, sans-serif", color=INK)
 HOVER = dict(
     bgcolor=CARD,
-    bordercolor="#d6cfc2",
-    font=dict(color="#253544", size=13),
+    bordercolor="#d9cfbe",
+    font=dict(color=INK, size=13),
     align="left",
 )
 
@@ -84,7 +94,9 @@ def polygon_figure(
     colors: dict,
     height: int = 470,
     max_frames: int = 60,
+    icons: dict | None = None,
 ) -> go.Figure:
+    """`icons` (class -> image URI): each corner shows the class logo in place of the coloured dot; the name stays."""
     P = _ordered(path, order)
     n_class = len(order)
     angle = (
@@ -129,7 +141,8 @@ def polygon_figure(
                 text=[f"<b>{c}</b>"],
                 textposition=_label_position(x, y),
                 marker=dict(
-                    size=26, color=colors[c], line=dict(color=CARD, width=3)
+                    size=26, color=CARD if icons else colors[c], line=dict(color=CARD, width=3),
+                    opacity=0 if icons else 1,
                 ),
                 textfont=dict(size=14, color=colors[c]),
                 hoverinfo="skip",
@@ -171,7 +184,7 @@ def polygon_figure(
                     size=22,
                     symbol="star",
                     color=colors[order[lead[k - 1]]],
-                    line=dict(color="#253544", width=1.5),
+                    line=dict(color=INK, width=1.5),
                 ),
                 showlegend=False,
             ),
@@ -233,6 +246,14 @@ def polygon_figure(
             )
         ],
     )
+    if icons:
+        # the logo sits on the corner, where the coloured dot was; the name stays beside it
+        for (x, y), c in zip(V, order):
+            fig.add_layout_image(
+                source=icons[c], xref="x", yref="y", x=x, y=y, sizex=0.17, sizey=0.17,
+                xanchor="center", yanchor="middle", layer="above",
+            )
+    label = f"final  <span style='color:{colors[final]}'><b>{final.upper()}  {P[-1, lead[-1]]:.0%}</b></span>"
     fig.add_annotation(
         x=1.0,
         y=0.02,
@@ -241,15 +262,17 @@ def polygon_figure(
         xanchor="right",
         yanchor="bottom",
         showarrow=False,
-        text=f"final  <span style='color:{colors[final]}'><b>{final.upper()}  {P[-1, lead[-1]]:.0%}</b></span>",
+        text=label,
         font=dict(size=18),
     )
     return fig
 
 
 def stream_figure(
-    path: ReadingPath, order: list[str], colors: dict, height: int = 470
+    path: ReadingPath, order: list[str], colors: dict, height: int = 470, icons: dict | None = None
 ) -> go.Figure:
+    """`icons` (class -> image URI): the plotly legend is hidden because the app draws one with logos under the
+    chart."""
     P = _ordered(path, order)
     x = np.arange(1, len(P) + 1)
     fig = go.Figure()
@@ -282,12 +305,18 @@ def stream_figure(
     if path.spans and len(path.spans) > 1:
         for k, (a, b) in enumerate(path.spans):
             if k:
-                fig.add_vline(x=a + 0.5, line=dict(color="#253544", width=1.5, dash="dash"), opacity=0.45)
+                fig.add_shape(
+                    type="line", x0=a + 0.5, x1=a + 0.5, y0=0, y1=100, line=dict(color=INK, width=1.5, dash="dash"),
+                    opacity=0.45,
+                )
             if k % 2:
-                fig.add_vrect(x0=a + 0.5, x1=b + 0.5, fillcolor="#253544", opacity=0.07, line_width=0, layer="above")
+                fig.add_vrect(
+                    x0=a + 0.5, x1=b + 0.5, y0=0, y1=100, yref="y", fillcolor=INK, opacity=0.07, line_width=0,
+                    layer="above",
+                )
             fig.add_annotation(
                 x=a + 1, y=2, text=f"part {k + 1}", showarrow=False, xanchor="left", yanchor="bottom",
-                font=dict(size=11, color="white"), bgcolor="rgba(37,53,68,.45)", borderpad=2,
+                font=dict(size=11, color="white"), bgcolor="rgba(47,42,35,.45)", borderpad=2,
             )
     sub = ReadingPath(path.detector, order, path.words, P)
     last_x = -1e9
@@ -297,8 +326,8 @@ def stream_figure(
             continue
         last_x = i + 1
         fig.add_annotation(
-            x=i + 1, y=101, text=f"<b>→ {cls}</b>", showarrow=False, yanchor="bottom", xanchor="left",
-            font=dict(size=12, color=colors[cls]),
+            x=i + 1, y=101, text=f"<b>→ {cls}</b>", showarrow=False, yanchor="bottom",
+            xanchor="left", font=dict(size=12, color=colors[cls]),
         )
     fig.update_layout(
         height=height,
@@ -307,6 +336,7 @@ def stream_figure(
         paper_bgcolor=CARD,
         font=FONT,
         hovermode="x unified",
+        showlegend=not icons,
         hoverlabel=HOVER,
         legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center", yanchor="top"),
         xaxis=dict(title=dict(text="words read", standoff=6), range=[1, max(len(x), 2)], gridcolor=GRID),
