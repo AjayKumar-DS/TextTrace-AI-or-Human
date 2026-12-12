@@ -290,7 +290,11 @@ FLOAT_JS = """<script>
     if (!bar) { doc.body.classList.remove('dbar-float'); return; }
     const floating = bar.classList.contains('floating');
     if (!floating) wrap.dataset.h = wrap.offsetHeight;
-    const past = wrap.getBoundingClientRect().top < 13;  // 13px = the bar's fixed top (.8rem)
+    const box = wrap.getBoundingClientRect();
+    // the floating bar keeps the exact width and centre of its place, so nothing moves sideways
+    bar.style.setProperty('--dbar-cx', (box.left + box.width / 2) + 'px');
+    bar.style.setProperty('--dbar-w', box.width + 'px');
+    const past = box.top < 13;  // 13px = the bar's fixed top (.8rem)
     if (past !== floating) {
       wrap.style.minHeight = past ? wrap.dataset.h + 'px' : '';
       bar.classList.toggle('floating', past);
@@ -1072,7 +1076,7 @@ small {{color:{MUTED}}}
 /* a deeper beige band with a soft shadow, so it reads as a control and not as one more panel */
 .st-key-detector_bar {{width:100%;background:#D8CCB6;border:1px solid #C5B59A;padding:1rem 1.3rem;align-items:center;
     gap:.5rem!important;text-align:center;box-shadow:0 8px 22px #3b2a1a26,inset 0 1px 0 #ffffff66;
-    transition:width .35s ease,padding .35s ease,gap .35s ease,background-color .35s ease,border-color .35s ease,
+    transition:padding .35s ease,gap .35s ease,background-color .35s ease,border-color .35s ease,
     box-shadow .35s ease,border-radius .35s ease}}
 .st-key-detector_bar [data-testid="stMarkdownContainer"] {{margin-bottom:0!important}}
 .st-key-detector_bar [data-testid="stButtonGroup"] {{display:flex;justify-content:center}}
@@ -1084,8 +1088,8 @@ small {{color:{MUTED}}}
 .dnote p {{margin:0 0 .3rem;color:#4F463B;font-size:.86rem;line-height:1.45}}
 .sigtag {{display:inline-block;font-size:.75rem;font-weight:700;color:{ACCENT_D};background:#F2ECE1;padding:.15rem .7rem}}
 /* floating: sticks at the top from the moment it reaches it, then shrinks into a frosted-glass pill */
-.st-key-detector_bar.floating {{position:fixed;left:50%;top:.8rem;transform:translateX(-50%);z-index:1000;
-    width:min(94vw,34rem);margin:0;padding:.4rem;gap:0!important;background:rgba(251,248,242,.55);
+.st-key-detector_bar.floating {{position:fixed;left:var(--dbar-cx,50%);top:.8rem;transform:translateX(-50%);
+    z-index:1000;width:var(--dbar-w,min(94vw,44rem));margin:0;padding:.4rem .6rem;gap:0!important;background:rgba(251,248,242,.55);
     -webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);
     border-color:rgba(255,255,255,.7);box-shadow:0 14px 34px rgba(59,42,26,.22),inset 0 1px 0 rgba(255,255,255,.85)}}
 .st-key-detector_bar.floating .dkicker, .st-key-detector_bar.floating .dnote {{max-height:0;opacity:0}}
