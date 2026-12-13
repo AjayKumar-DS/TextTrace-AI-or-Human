@@ -1,12 +1,11 @@
 import base64
 import hashlib
 import io
+import math
 import re
 from collections import Counter
-from datetime import datetime
 from html import escape
 from pathlib import Path
-from statistics import mean, pstdev
 
 import numpy as np
 import pandas as pd
@@ -23,6 +22,7 @@ from src.ml.reading_path import (
     stable_turning_points,
     tfidf_reading_paths,
 )
+from src.viz.corpus_views import GEN_C as AI_C, HUMAN_C, corpus_section
 from src.viz.reading_figures import (
     HUMAN_AI_COLORS,
     MODEL_COLORS,
@@ -42,13 +42,7 @@ do does did have has had will would can could should may might must there here t
 into over under about up down out more most such what which who whom when where why how all any each
 some own same too only through while upon within""".split()
 )
-GREEN, AMBER, CORAL, VIOLET, GREY = (
-    "#2f9e77",
-    "#d9922e",
-    "#e0675a",
-    "#7c5cc4",
-    "#8a96a3",
-)
+AMBER, VIOLET = "#d9922e", "#7c5cc4"
 # beige palette: page (deeper), section panels, inner boxes, hairlines, text, muted text, umber accent for buttons
 PAGE, PAPER, CARD, LINE = "#E6DFD2", "#F4EFE6", "#FBF8F2", "#DDD3C2"
 INK, MUTED, ACCENT, ACCENT_D = "#2F2A23", "#6E6457", "#7A5C3E", "#5F4730"
@@ -71,8 +65,8 @@ def load_nn_probes(code_version):
 
 @st.cache_data(show_spinner=False)
 def load_sig_sample():
-    """240 SIG test texts (never used in training), built by demo/make_sig_sample.py."""
-    return pd.read_parquet("demo/sig_sample.parquet")
+    """240 SIG test texts (never used in training), built by app_data/make_sig_sample.py."""
+    return pd.read_parquet("app_data/sig_sample.parquet")
 
 
 # Detectors: each returns {"c5": ReadingPath, "q3": ReadingPath} for one text, so every figure stays the same when
@@ -112,37 +106,13 @@ def reading_paths(detector, text, code_version):
     return DETECTORS[detector]["run"](text)
 
 
-def remember(text):
-    """Add a scanned text to this session's history (newest first, no duplicates, at most 20)."""
-    history = [h for h in st.session_state.get("history", []) if h["text"] != text]
-    st.session_state["history"] = [dict(text=text, time=datetime.now().strftime("%H:%M"), verdict="")] + history[:19]
-
-
-def history_label(i):
-    h = st.session_state["history"][i]
-    words = h["text"].split()
-    preview = " ".join(words[:9]) + ("…" if len(words) > 9 else "")
-    return f"{h['time']}  ·  {len(words)} words  ·  {h['verdict'] or 'scanned'}  —  {preview}"
-
-
-def load_history():
-    """History menu callback: put the chosen text back in the box and show its results again."""
-    i = st.session_state.get("history_pick")
-    if i is not None:
-        text = st.session_state["history"][i]["text"]
-        st.session_state["input_text"] = text
-        st.session_state["scanned"] = text
-        st.session_state["history_pick"] = None
-
-
 def pick_random_sig():
     """Button callback: put a random SIG text in the box, remember its true labels, and scan it."""
     row = load_sig_sample().sample(1).iloc[0]
     st.session_state["input_text"] = row["text"]
     st.session_state["scanned"] = row["text"]
-    remember(row["text"])
     st.session_state["truth"] = dict(
-        text=row["text"], label=row["label"], task=row["task"], model=row["model"]
+        text=row["text"], label=row["label"], task=row["task"], model=row["model"], part="SIG"
     )
 
 
@@ -272,7 +242,7 @@ def truth_chip(question, predicted, scanned):
     }[question]
     ok = real == predicted
     shown = (logo(real) if question == 3 and real in MODEL_ICONS else "") + f"<b>{real}</b>"
-    return f'<span class="truth {"ok" if ok else "bad"}">SIG label: {shown} {"✓" if ok else "✗"}</span>'
+    return f'<span class="truth {"ok" if ok else "bad"}">{truth.get("part", "SIG")} label: {shown} {"✓" if ok else "✗"}</span>'
 
 
 # Makes the detector bar stick to the top of the window as soon as its own place reaches the top edge, where CSS
@@ -321,7 +291,7 @@ def detector_bar(scanned):
     st.markdown(sliding_switch_css("detector", [DETECTORS[d]["tag"] for d in names]), unsafe_allow_html=True)
     truth = st.session_state.get("truth")
     sig = (
-        '<span class="sigtag">SIG test text · never seen in training</span>'
+        f'<span class="sigtag">{truth.get("part", "SIG")} test text · never seen in training</span>'
         if truth and truth["text"] == scanned
         else ""
     )
@@ -351,14 +321,14 @@ def detector_bar(scanned):
 def nn_verdict_html(p_human, is_ai):
     """Question 1 verdict card for detectors without word-level evidence (same look as the TF-IDF card)."""
     p_ai = 1 - p_human
-    color = CORAL if is_ai else GREEN
+    color = AI_C if is_ai else HUMAN_C
     verdict = "Likely AI-written" if is_ai else "Likely human-written"
     return f"""
 <div class="q1 single"><div class="verdict" style="--c:{color}">
   <div class="head"><div class="vring" style="--p:{100 * p_ai:.1f}%"><b>{p_ai:.0%}<span>AI</span></b></div>
     <div><div class="big">{verdict}</div>
-    <div class="kicker"><span style="color:{GREEN}">Human {p_human:.0%}</span> ·
-    <span style="color:{CORAL}">AI {p_ai:.0%}</span></div></div></div>
+    <div class="kicker"><span style="color:{HUMAN_C}">Human {p_human:.0%}</span> ·
+    <span style="color:{AI_C}">AI {p_ai:.0%}</span></div></div></div>
   <small>The verdict is AI when any of the four AI writing tasks is more likely than "human" (same rule as the
   evaluation). Word-by-word colouring is only shown for TF-IDF: single tokens inside the language model are too
   noisy to colour honestly, so the reading path on the right shows how the verdict forms instead.</small>
@@ -372,13 +342,13 @@ def q1_section(detector, scanned, c5, is_ai):
             section_head(
                 1,
                 "AI or human?",
-                CORAL if is_ai else GREEN,
+                AI_C if is_ai else HUMAN_C,
                 right=truth_chip(1, "AI" if is_ai else "human", scanned),
             ),
             unsafe_allow_html=True,
         )
         stream = stream_figure(
-            human_vs_ai(c5), ["human", "AI"], HUMAN_AI_COLORS, height=330
+            human_vs_ai(c5), ["human", "AI"], HUMAN_AI_COLORS, height=330, soft=True
         )
         if detector == "TF-IDF LR":
             clf = load_classifier()
@@ -536,11 +506,6 @@ def q3_section(detector, scanned, q3, is_ai, c5_human=0.0):
             )
 
 
-def grade(value, high, low, labels):
-    """Pick (label, colour) for value: >= high, >= low, or below."""
-    return labels[0] if value >= high else labels[1] if value >= low else labels[2]
-
-
 def word_evidence(clf, text):
     """Score each whitespace-separated word by how far it pushes the 5-class model toward AI (+) or human (-)."""
     chunks = list(re.finditer(r"\S+", text))[
@@ -589,10 +554,46 @@ def word_evidence(clf, text):
     return chunks, [float(s - bias) for s in scores], p_human
 
 
-def tint(score, peak, floor=0.08):
-    """Green (human) or coral (AI) background whose strength grows with |score|."""
-    rgb = "224,103,90" if score > 0 else "47,158,119"
-    return f"rgba({rgb},{floor + (0.7 - floor) * abs(score) / (peak or 1):.2f})"
+VOTE_NEUTRAL = "#E8E1D5"
+HUMAN_LIGHT, AI_LIGHT = "#BCD0E6", "#EDC4A6"
+
+
+def vote_level(score, peak):
+    """0-4 from strongly human to strongly AI: a push under 15% of the text's strongest word counts as little effect,
+    over 50% as strong."""
+    r = score / (peak or 1)
+    return 0 if r <= -0.5 else 1 if r < -0.15 else 4 if r >= 0.5 else 3 if r > 0.15 else 2
+
+
+def vote_colour(score, peak, top=1.0):
+    """Point on the shared human <-> AI scale: neutral beige -> light tint -> full blue / orange by the word's strength
+    (|score| / peak), up to `top` of the way. The light tint stop keeps weak pushes visibly blue or orange instead of
+    passing through grey. Every Q1 view uses this one scale."""
+    light, end = (HUMAN_LIGHT, HUMAN_C) if score < 0 else (AI_LIGHT, AI_C)
+    t = top * min(abs(score) / (peak or 1), 1)
+    a, b, u = (VOTE_NEUTRAL, light, t / 0.4) if t < 0.4 else (light, end, (t - 0.4) / 0.6)
+    mix = [round(int(a[i : i + 2], 16) * (1 - u) + int(b[i : i + 2], 16) * u) for i in (1, 3, 5)]
+    return "#{:02X}{:02X}{:02X}".format(*mix)
+
+
+# Text sits on the highlights, so they stop at 70% of the scale: dark ink stays >= 4.9:1 (WCAG AA).
+TEXT_TOP = 0.7
+
+
+def scale_html(top=1.0, cls="scale"):
+    """Gradient legend for the shared human <-> AI scale, ending where the coloured marks end."""
+    lo, hi = vote_colour(-1, 1, top), vote_colour(1, 1, top)
+    lo_mid, hi_mid = vote_colour(-1, 1, top * 0.4), vote_colour(1, 1, top * 0.4)
+    return (
+        f'<div class="{cls}"><span style="color:{HUMAN_C}">Human-like</span>'
+        f'<i style="background:linear-gradient(90deg,{lo},{lo_mid} 30%,{VOTE_NEUTRAL},{hi_mid} 70%,{hi})"></i>'
+        f'<span style="color:{AI_C}">AI-like</span></div>'
+    )
+
+
+def vote_scale():
+    """Legend under the word squares: the full gradient from human-like (blue) through little effect (beige) to AI-like."""
+    return scale_html(cls="vscale")
 
 
 def sentence_rows(text, chunks):
@@ -619,10 +620,10 @@ def sentence_heatmap(chunks, scores, text, peak):
     lines = "".join(
         f'<div class="hrow"><span class="hnum">{n}</span><div class="cells">'
         + "".join(
-            f'<i style="background:{tint(scores[k], peak, 0.12)}" title="{escape(chunks[k].group())}"></i>'
+            f'<i style="background:{vote_colour(scores[k], peak)}" title="{escape(chunks[k].group())}"></i>'
             for k in row[:40]
         )
-        + f'</div><span class="hmean" style="background:{tint(mu, mean_peak, 0.12)}" '
+        + f'</div><span class="hmean" style="background:{vote_colour(mu, mean_peak)}" '
         f'title="Sentence average"></span><span class="hsnip">{escape(words(row))}</span></div>'
         for n, (row, mu) in enumerate(zip(rows, means), 1)
     )
@@ -653,7 +654,7 @@ def sentence_heatmap(chunks, scores, text, peak):
                 )
     return f"""
   <div class="sheat"><div><h3>Sentence heatmap</h3>
-    <div class="scale"><span>Human-like</span><i></i><span>AI-like</span></div>
+    {scale_html()}
     <div class="hgrid" style="--n:{width}">{lines}</div>
     <small>Each row is a sentence or line; each cell is one word in order (first 40 shown). The square after the
     cells is the sentence average.</small></div>
@@ -662,10 +663,9 @@ def sentence_heatmap(chunks, scores, text, peak):
 
 def q1_html(text, chunks, scores, p_human, is_ai):
     p_ai = 1 - p_human
-    color = CORAL if is_ai else GREEN
+    color = AI_C if is_ai else HUMAN_C
     verdict = "Likely AI-written" if is_ai else "Likely human-written"
     peak = max(map(abs, scores), default=0) or 1
-    calm = 0.15 * peak  # words below this strength are treated as neutral
 
     # Highlighted text flows in one block; "/" marks a line break and "¶" a paragraph break.
     def gap(space):
@@ -681,7 +681,7 @@ def q1_html(text, chunks, scores, p_human, is_ai):
     for m, s in zip(chunks, scores):
         parts.append(gap(text[end : m.start()]) if end else "")
         parts.append(
-            f'<span style="background:{tint(s, peak)}" title="Leans {"AI" if s > 0 else "human"} · '
+            f'<span style="background:{vote_colour(s, peak, TEXT_TOP)}" title="Leans {"AI" if s > 0 else "human"} · '
             f'strength {abs(s) / peak:.0%}">{escape(m.group())}</span>'
         )
         end = m.end()
@@ -714,14 +714,21 @@ def q1_html(text, chunks, scores, p_human, is_ai):
         if hw or aw
     )
 
-    # Word vote: one dot per scanned word, grouped AI-like, human-like, then little effect.
-    votes = Counter(
-        "ai" if s > calm else "human" if s < -calm else "calm" for s in scores
-    )
-    # one square per word, in the order the words appear in the text; hover shows the word
+    # Word vote: one square per word in reading order, shaded on the human <-> AI gradient; hover shows the word.
+    levels = [vote_level(s, peak) for s in scores]
+    votes = Counter(levels)
+    names = ("strongly human", "human-like", "little effect", "AI-like", "strongly AI")
     dots = "".join(
-        f'<i class="{"ai" if s > calm else "human" if s < -calm else "calm"}" title="{escape(m.group())}"></i>'
-        for m, s in zip(chunks, scores)
+        f'<i style="background:{vote_colour(s, peak)}" title="{escape(m.group())} · {names[lvl]}"></i>'
+        for m, s, lvl in zip(chunks, scores, levels)
+    )
+    n_ai, n_human = votes[3] + votes[4], votes[0] + votes[1]
+    lean = "AI" if n_ai > n_human else "human" if n_human > n_ai else None
+    vote_story = (
+        f"<b>{max(n_ai, n_human)} of {n_ai + n_human}</b> words that matter lean <b>{lean}</b>"
+        f" ({votes[4] if lean == 'AI' else votes[0]} strongly)."
+        if lean
+        else "The words that matter are split evenly." if n_ai else "No word pushes clearly either way."
     )
     weight_ai = sum(s for s in scores if s > 0)
     weight_human = -sum(s for s in scores if s < 0)
@@ -745,22 +752,21 @@ def q1_html(text, chunks, scores, p_human, is_ai):
   <div class="verdict" style="--c:{color}">
     <div class="head"><div class="vring" style="--p:{100 * p_ai:.1f}%"><b>{p_ai:.0%}<span>AI</span></b></div>
       <div><div class="kicker">Question 1 · AI or human?</div><div class="big">{verdict}</div>
-      <div class="kicker"><span style="color:{GREEN}">Human {p_human:.0%}</span> ·
-      <span style="color:{CORAL}">AI {p_ai:.0%}</span></div></div></div>
+      <div class="kicker"><span style="color:{HUMAN_C}">Human {p_human:.0%}</span> ·
+      <span style="color:{AI_C}">AI {p_ai:.0%}</span></div></div></div>
     <h3>How the words voted</h3><div class="waffle">{dots}</div>
     <small class="wnote">One square per word, in reading order (left to right, row by row). Hover a square to see the word.</small>
-    <div class="key"><span><i class="ai"></i>{votes["ai"]} AI-like</span><span><i class="human"></i>
-      {votes["human"]} human-like</span><span><i class="calm"></i>{votes["calm"]} little effect</span></div>
-    <h3>Evidence weight</h3><div class="tug thin"><i style="width:{100 - share_ai:.1f}%;background:{GREEN}"></i>
-      <i style="width:{share_ai:.1f}%;background:{CORAL}"></i></div>
-    <div class="key"><span style="color:{GREEN}">Human {100 - share_ai:.0f}%</span>
-      <span style="color:{CORAL}">AI {share_ai:.0f}%</span></div>
+    {vote_scale()}
+    <p class="vstory">{vote_story}</p>
+    <h3>Evidence weight</h3><div class="tug thin"><i style="width:{100 - share_ai:.1f}%;background:{HUMAN_C}"></i>
+      <i style="width:{share_ai:.1f}%;background:{AI_C}"></i></div>
+    <div class="key"><span style="color:{HUMAN_C}">Human {100 - share_ai:.0f}%</span>
+      <span style="color:{AI_C}">AI {share_ai:.0f}%</span></div>
     <h3>Strongest signals</h3><div class="tags">{chips or "<small>None</small>"}</div>
     {"".join(f"<small>{n}</small>" for n in notes)}</div>
   <div class="heat"><h3>Your text, word by word</h3>
-    <div class="scale"><span>Human-like</span><i></i><span>AI-like</span></div>
-    <div class="heat-text">{"".join(parts)}</div>
-    <small>Stronger colour = stronger push. Hover a word for its strength. / = line break, ¶ = new paragraph.</small></div>
+    {scale_html(TEXT_TOP)}
+    <div class="heat-text">{"".join(parts)}</div></div>
   <div class="duel"><h3>Word tug-of-war</h3>
     <div class="duel-row head"><div class="side human">&larr; Human-like</div><div class="side ai">AI-like &rarr;</div></div>
     {rows or "<small>No clear signals.</small>"}
@@ -770,43 +776,72 @@ def q1_html(text, chunks, scores, p_human, is_ai):
 
 
 CLOUD_FONT = str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans-Bold.ttf")
-CLOUD_SHADES = ["#4E3A27", "#6B5038", "#8A6A4B", "#A88A68", "#C2A988"]  # umber family, darkest = most used
+# viridis-like ramp (dark purple -> yellow-green), darkest = most used: hue and lightness both change, so neighbouring
+# levels stay apart (simulated protan/deutan/tritan dE >= 23), every step is >= 3:1 on the card, and it avoids the
+# human-blue / AI-orange
+CLOUD_SHADES = ["#2E0A3F", "#6A2C8A", "#17705F", "#7A9A16"]
+
+
+def count_levels(freqs):
+    """Colour level per count: the most used count gets the darkest shade, lower counts lighter ones. Levels are spread
+    over the whole ramp (two counts get the two ends); with more distinct counts than shades, the lowest counts share
+    the lightest shade."""
+    distinct = sorted({n for _, n in freqs}, reverse=True)
+    last = len(CLOUD_SHADES) - 1
+    if len(distinct) <= len(CLOUD_SHADES):
+        step = last / max(len(distinct) - 1, 1)
+        return {n: round(i * step) for i, n in enumerate(distinct)}
+    return {n: min(i, last) for i, n in enumerate(distinct)}
+
+
+def cloud_legend(freqs):
+    """Legend below the cloud: one colour swatch per count level, drawn bigger for higher counts like the words."""
+    groups = {}
+    for n, lvl in count_levels(freqs).items():
+        groups.setdefault(lvl, []).append(n)
+    items = []
+    for lvl, ns in sorted(groups.items()):
+        label = f"used {ns[0]}×" if len(ns) == 1 else f"used {min(ns)}–{max(ns)}×"
+        size = 1.05 - 0.1 * lvl
+        items.append(f'<span><i style="background:{CLOUD_SHADES[lvl]};width:{size}rem;height:{size}rem"></i>'
+                     f"{label}</span>")
+    return f'<div class="clegend2">{"".join(items)}</div>'
 
 
 @st.cache_data(show_spinner=False, max_entries=64)
 def word_cloud_uri(freqs):
-    """Word cloud picture (the `wordcloud` package) for ((word, count), ...), as a PNG data URI. Bigger = used
-    more; the five most used words get the darkest shade."""
-    rank = {w: r for r, (w, _) in enumerate(freqs)}
+    """Word cloud picture (the `wordcloud` package) for ((word, count), ...), as a PNG data URI. Only the words are
+    drawn: font size is proportional to the count (equal counts get equal size) and the colour shows the count
+    level, explained by cloud_legend()."""
+    levels = count_levels(freqs)
+    counts = dict(freqs)
     cloud = WordCloud(
         width=760, height=300, scale=2, mode="RGBA", background_color=None, font_path=CLOUD_FONT,
-        prefer_horizontal=0.85, relative_scaling=0.45, min_font_size=9, margin=4, random_state=7,
-        color_func=lambda word, **_: CLOUD_SHADES[min(rank[word] // 5, len(CLOUD_SHADES) - 1)],
-    ).generate_from_frequencies(dict(freqs))
+        prefer_horizontal=1.0, relative_scaling=1.0, min_font_size=9, margin=4, random_state=7,
+        color_func=lambda word, **_: CLOUD_SHADES[levels[counts[word]]],
+    ).generate_from_frequencies(counts)
     buf = io.BytesIO()
     cloud.to_image().save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 def glance_html(text):
-    """'All at a glance' panel beside the text box: counts, a key-word cloud and four small measures of how the text is
-    built. Before anything is typed every figure is a dash."""
+    """'All at a glance' panel beside the text box: counts, a key-word cloud and one chart of how the text is built
+    (sentence rhythm, sentence sizes and word length mix together). Before anything is typed every figure is a dash."""
     labels = ("paragraphs", "sentences / lines", "words", "unique words")
-    titles = ("Vocabulary richness", "Sentence rhythm", "Word length mix", "Sentence sizes")
     words = re.findall(WORD, text.casefold())
 
-    def panel(counts, cloud, blocks):
+    def panel(counts, cloud, shape):
         stats = "".join(f'<div class="stat"><b>{n}</b>{label}</div>' for n, label in zip(counts, labels))
-        cards = "".join(f'<div class="gcard"><h3>{t}</h3>{b}</div>' for t, b in zip(titles, blocks))
         return (
             f'<section class="glance"><h2>All at a glance</h2><div class="stats">{stats}</div>'
             f'<div class="gcard cloudcard"><h3>Key words</h3><div class="cloud">{cloud}</div></div>'
-            f'<div class="ggrid">{cards}</div></section>'
+            f"{shape}</section>"
         )
 
     if not words:
         dash = '<span class="dash">–</span>'
-        return panel(["–"] * 4, dash, [dash] * 4)
+        return panel(["–"] * 4, dash, f'<div class="gcard"><h3>Sentence rhythm</h3>{dash}</div>')
 
     paragraphs = [p for p in re.split(r"\n\s*\n", text.strip()) if p.strip()]
     # Sentence ends or line breaks both close a unit, so poems and lists are measured per line.
@@ -815,74 +850,62 @@ def glance_html(text):
     content = [w for w in words if w not in STOPWORDS and len(w) > 1]
     counts = [len(paragraphs), len(lengths), len(words), len(set(words))]
 
-    # Word cloud of the 60 most used meaningful words (filler words like "the" are left out).
-    top = tuple(Counter(content).most_common(60))
+    # Word cloud of the 60 most used meaningful words that repeat (filler words like "the" and one-off words are left out).
+    top = tuple((w, n) for w, n in Counter(content).most_common(60) if n > 1)
     cloud = (
-        f'<img class="wcloud" src="{word_cloud_uri(top)}" alt="Word cloud of the most used words">'
+        f'<img class="wcloud" src="{word_cloud_uri(top)}" alt="Word cloud of the most repeated words">'
+        + cloud_legend(top)
         if top
-        else '<span class="dash">–</span>'
+        else '<small class="cloudnote">No key word is used more than once yet.</small>'
     )
 
-    richness = 100 * len(set(content)) / len(content) if content else 0
-    r_label, r_color = grade(
-        richness, 70, 50, [("Varied", GREEN), ("Balanced", AMBER), ("Repetitive", CORAL)]
-    )
-    rich = (
-        f'<div class="gnum"><b>{richness:.0f}%</b><span class="pill" style="background:{r_color}">{r_label}</span>'
-        f'</div><div class="bar"><i style="width:{richness:.1f}%;background:{r_color}"></i></div>'
-        "<small>meaningful words used once</small>"
-    )
+    return panel(counts, cloud, shape_chart(units))
 
-    avg = mean(lengths)
-    spread = pstdev(lengths) / avg
-    if len(lengths) < 3:
-        v_label, v_color = "Too short to judge", GREY
-    else:
-        v_label, v_color = grade(
-            spread, 0.5, 0.25, [("Varied", GREEN), ("Moderate", AMBER), ("Even", CORAL)]
-        )
+
+RHYTHM_C = "#7B4FB8"  # one violet: no human-blue / AI-orange meaning
+
+
+def rhythm_svg(lengths):
+    """Sentence rhythm as a plain line chart: words per sentence in reading order, with the count above each marker."""
     shown = lengths[:40]
-    peak = max(max(shown), avg)
-    bars = "".join(
-        f'<i style="height:{100 * n / peak:.1f}%" title="#{i}: {n} words"></i>' for i, n in enumerate(shown, 1)
+    n = len(shown)
+    W, H, L, R, T, B = 600, 210, 40, 16, 18, 36
+    ymax = 5 * math.ceil(max(max(shown), 8) * 1.15 / 5)
+    step = (W - L - R - 20) / max(n - 1, 1)
+    x = [L + 10 + step * i if n > 1 else (L + W - R) / 2 for i in range(n)]
+
+    def yv(v):
+        return T + (H - T - B) * (1 - v / ymax)
+
+    tick = 5 if ymax <= 30 else 10
+    grid = "".join(
+        f'<line x1="{L}" x2="{W - R}" y1="{yv(t):.1f}" y2="{yv(t):.1f}" class="rg"/>'
+        f'<text x="{L - 7}" y="{yv(t) + 3.5:.1f}" class="ry">{t}</text>'
+        for t in range(0, ymax + 1, tick)
     )
-    rhythm = (
-        f'<div class="gnum"><span class="pill" style="background:{v_color}">{v_label}</span>'
-        f'<small>avg {avg:.1f} words</small></div>'
-        f'<div class="rhythm">{bars}<em style="bottom:{100 * avg / peak:.1f}%"></em></div>'
+    every = 1 if n <= 20 else 2
+    xt = "".join(f'<text x="{x[i]:.1f}" y="{H - B + 15}" class="rx">{i + 1}</text>' for i in range(0, n, every))
+    line = " ".join(f"{x[i]:.1f},{yv(v):.1f}" for i, v in enumerate(shown))
+    dots = "".join(
+        f'<circle cx="{x[i]:.1f}" cy="{yv(v):.1f}" r="3.8"><title>Sentence {i + 1}: {v} words</title></circle>'
+        f'<text x="{x[i]:.1f}" y="{yv(v) - 8:.1f}" class="rnum">{v}</text>'
+        for i, v in enumerate(shown)
+    )
+    return (
+        f'<svg class="rsvg" viewBox="0 0 {W} {H}" role="img" aria-label="Words per sentence, in reading order">'
+        f'{grid}<line x1="{L}" x2="{W - R}" y1="{H - B}" y2="{H - B}" class="raxis"/>'
+        f'<polyline points="{line}" class="rline"/>{dots}{xt}'
+        f'<text x="{(L + W - R) / 2}" y="{H - 4}" class="rxl">sentence</text>'
+        f'<text x="11" y="{(T + H - B) / 2}" class="rxl" transform="rotate(-90 11 {(T + H - B) / 2})">'
+        "words per sentence</text></svg>"
     )
 
-    groups = Counter("short" if len(w) <= 3 else "medium" if len(w) <= 6 else "long" for w in words)
-    shares = {k: 100 * groups[k] / len(words) for k in ("short", "medium", "long")}
-    mix = (
-        '<div class="mix">'
-        + "".join(f'<i class="{k}" style="width:{v:.2f}%"></i>' for k, v in shares.items())
-        + '</div><div class="legend">'
-        + "".join(
-            f'<span><i class="{k}"></i>{k.title()} ({span}) <b>{shares[k]:.0f}%</b></span>'
-            for k, span in (("short", "1–3"), ("medium", "4–6"), ("long", "7+"))
-        )
-        + "</div>"
-    )
 
-    sizes = [
-        ("Short", "1–8", "#f2b880", sum(n <= 8 for n in lengths)),
-        ("Medium", "9–20", "#e0675a", sum(8 < n <= 20 for n in lengths)),
-        ("Long", "21+", "#8e2c48", sum(n > 20 for n in lengths)),
-    ]
-    size_bar = (
-        '<div class="mix">'
-        + "".join(
-            f'<i style="width:{100 * c / len(lengths):.2f}%;background:{col}"></i>' for _, _, col, c in sizes
-        )
-        + '</div><div class="legend">'
-        + "".join(
-            f'<span><i style="background:{col}"></i>{name} ({span}) <b>{c}</b></span>'
-            for name, span, col, c in sizes
-        )
-        + "</div>"
-    )
-    return panel(counts, cloud, [rich, rhythm, mix, size_bar])
+def shape_chart(units):
+    """Sentence rhythm card: words per sentence/line in reading order."""
+    lengths = [n for part in units if (n := len(re.findall(WORD, part)))]
+    note = f"<small>First 40 of {len(lengths)} sentences shown.</small>" if len(lengths) > 40 else ""
+    return f'<div class="gcard shapecard"><h3>Sentence rhythm</h3>{rhythm_svg(lengths)}{note}</div>'
 
 
 def result_card(title, answer, score, color):
@@ -909,9 +932,7 @@ header, footer {{visibility:hidden}}
 .stMainBlockContainer {{max-width:none!important;padding:clamp(2rem,6vh,4rem) clamp(.85rem,1.6vw,2rem)!important}}
 h1, h2, h3, h4 {{color:#2F2A23!important}}
 small {{color:#6E6457;font-size:.8rem;line-height:1.4;display:block;margin-top:.6rem}}
-.pill {{color:white;font-size:.72rem;font-weight:600;padding:.15rem .6rem;border-radius:999px}}
-.short {{background:#9fd3c7}} .medium {{background:{VIOLET}}} .long {{background:#2b2d6e}}
-.q1 {{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem;align-items:stretch}}
+@media (max-width:1200px).q1 {{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem;align-items:stretch}}
 .q1 > div {{background:{CARD};border:1px solid {LINE};border-radius:1rem;padding:1.4rem}}
 .q1 h3 {{font-size:.85rem;margin:1rem 0 .45rem;padding:0;color:#6E6457!important}}
 .q1 .heat h3, .q1 .duel h3 {{margin-top:0}}
@@ -921,14 +942,16 @@ small {{color:#6E6457;font-size:.8rem;line-height:1.4;display:block;margin-top:.
 .verdict .head {{display:flex;align-items:center;gap:1rem}}
 .verdict .big {{font-size:clamp(1.4rem,1.9vw,2rem);font-weight:800;color:var(--c);margin:.15rem 0;line-height:1.1}}
 .vring {{flex:none;width:5.5rem;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
-    background:conic-gradient({CORAL} var(--p),{GREEN} 0)}}
+    background:conic-gradient({AI_C} var(--p),{HUMAN_C} 0)}}
 .vring b {{width:74%;aspect-ratio:1;border-radius:50%;background:{CARD};display:grid;place-content:center;
     text-align:center;font-size:1.2rem;line-height:1;color:#2F2A23}}
 .vring span {{font-size:.6rem;font-weight:600;color:#6E6457}}
 .waffle {{display:flex;flex-wrap:wrap;gap:3px}}
-.waffle i, .key i {{width:.6rem;height:.6rem;border-radius:2px;display:inline-block}}
-.waffle .ai, .key .ai, .tag.ai {{background:{CORAL}}} .waffle .human, .key .human, .tag.human {{background:{GREEN}}}
-.waffle .calm, .key .calm {{background:#dfe5ea}}
+.waffle i {{width:.6rem;height:.6rem;border-radius:2px;display:inline-block}}
+.tag.ai {{background:{AI_C}}} .tag.human {{background:{HUMAN_C}}}
+.vscale {{display:flex;align-items:center;gap:.6rem;font-size:.78rem;font-weight:600;margin-top:.55rem}}
+.vscale i {{flex:1;height:.5rem;border-radius:999px}}
+.vstory {{font-size:.88rem;color:#2F2A23;margin:.45rem 0 0!important}}
 .key {{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem .8rem;font-size:.78rem;
     color:#6E6457;margin-top:.4rem;font-weight:600}}
 .key span {{display:flex;align-items:center;gap:.3rem}}
@@ -936,9 +959,8 @@ small {{color:#6E6457;font-size:.8rem;line-height:1.4;display:block;margin-top:.
 .tug.thin {{height:.6rem}}
 .tags {{display:flex;flex-wrap:wrap;gap:.35rem}}
 .tag {{color:white;font-size:.8rem;font-weight:600;padding:.15rem .65rem;border-radius:999px}}
-.scale {{display:flex;align-items:center;gap:.6rem;font-size:.75rem;color:#6E6457;margin-bottom:.6rem}}
-.scale i {{flex:0 1 12rem;height:.5rem;border-radius:999px;
-    background:linear-gradient(90deg,rgba(47,158,119,.7),#f1f3f5,rgba(224,103,90,.7))}}
+.scale {{display:flex;align-items:center;gap:.6rem;font-size:.75rem;font-weight:600;margin-bottom:.6rem}}
+.scale i {{flex:0 1 12rem;height:.5rem;border-radius:999px}}
 .heat-text {{line-height:1.95;font-size:.93rem;color:#2F2A23;max-height:22rem;overflow-y:auto;padding-right:.4rem}}
 .heat-text span {{border-radius:.35rem;padding:.1rem .18rem}}
 .heat-text .br {{color:#b3bcc4;font-weight:400}}
@@ -955,17 +977,17 @@ small {{color:#6E6457;font-size:.8rem;line-height:1.4;display:block;margin-top:.
 .hsnip {{font-size:.8rem;color:#6E6457;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .picks {{display:flex;flex-direction:column;gap:.8rem;justify-content:center}}
 .pick {{border-radius:.8rem;padding:.8rem 1rem;border-left:5px solid}}
-.pick.ai {{background:#fdeeec;border-color:{CORAL}}} .pick.human {{background:#e8f6f0;border-color:{GREEN}}}
+.pick.ai {{background:#F6E7DA;border-color:{AI_C}}} .pick.human {{background:#E2EBF5;border-color:{HUMAN_C}}}
 .pick .quote {{font-size:.92rem;color:#2F2A23;margin-top:.3rem;font-style:italic}}
 @media (max-width:1200px) {{.q1 .sheat {{grid-template-columns:1fr}}}}
 .duel-row {{display:grid;grid-template-columns:1fr 1fr;align-items:center}}
 .duel-row.head {{font-size:.75rem;font-weight:700;margin-bottom:.4rem}}
-.duel-row.head .human {{color:{GREEN}}} .duel-row.head .ai {{color:{CORAL}}}
+.duel-row.head .human {{color:{HUMAN_C}}} .duel-row.head .ai {{color:{AI_C}}}
 .side {{display:flex;align-items:center;gap:.45rem;min-height:1.7rem;font-size:.88rem}}
 .side.human {{justify-content:flex-end;border-right:2px solid #D9CFBE;padding-right:.5rem}}
 .side.ai {{padding-left:.5rem}}
 .side i {{height:.8rem;border-radius:999px;display:block}}
-.side.human i {{background:{GREEN}}} .side.ai i {{background:{CORAL}}}
+.side.human i {{background:{HUMAN_C}}} .side.ai i {{background:{AI_C}}}
 .bar {{height:.55rem;background:#EAE3D6;border-radius:999px;overflow:hidden}}
 .bar i {{display:block;height:100%;border-radius:999px}}
 .stMainBlockContainer h1 {{font-size:clamp(2.2rem,3.2vw,3.1rem)!important;letter-spacing:-.02em}}
@@ -1028,7 +1050,12 @@ small {{color:{MUTED}}}
 .st-key-editor, .glance {{flex:1 1 auto}}
 [data-testid="stMarkdownContainer"]:has(> .glance) {{margin-bottom:0!important}}
 .glance .cloudcard {{flex:1 1 auto;display:flex;flex-direction:column}}
-.glance .cloudcard .cloud {{flex:1 1 auto}}
+.glance .cloudcard .cloud {{flex:1 1 auto;flex-direction:column}}
+.glance .shapecard {{flex:0 0 auto}}
+.clegend2 {{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem 1.1rem;margin-top:.5rem;
+    font-size:.82rem;color:#6E6457}}
+.clegend2 span {{display:inline-flex;align-items:center;gap:.35rem}}
+.clegend2 i {{display:inline-block;border-radius:3px}}
 .st-key-editor div:has(textarea) {{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}}
 .st-key-editor textarea {{flex:1 1 auto;height:auto!important;min-height:16rem}}
 .st-key-editor, .glance {{background:{PAPER};border:1px solid {LINE};padding:1.3rem 1.4rem!important;
@@ -1048,7 +1075,6 @@ small {{color:{MUTED}}}
 .st-key-random button {{background:{CARD}!important;color:{ACCENT_D}!important;border:1px solid #CDBEA6!important}}
 .st-key-random button:hover {{background:#F1EADD!important;border-color:{ACCENT}!important}}
 .st-key-editor button:focus-visible {{outline:2px solid {ACCENT_D}!important;outline-offset:2px}}
-.st-key-history_pick [data-baseweb="select"] > div {{background:{CARD};border:1px solid {LINE};font-size:.9rem}}
 .glance {{display:flex;flex-direction:column;gap:.8rem}}
 .glance h2 {{font-size:1.2rem!important;margin:0!important;padding:0!important}}
 .stats {{display:grid;grid-template-columns:repeat(4,1fr);background:{CARD};border:1px solid {LINE};overflow:hidden}}
@@ -1062,22 +1088,18 @@ small {{color:{MUTED}}}
     min-height:7.5rem;padding:.2rem .4rem}}
 .wcloud {{display:block;width:100%;height:auto;max-height:clamp(7rem,100vh - 43rem,15rem);object-fit:contain}}
 .dash {{color:#B9AC97;font-size:1.4rem;font-weight:600}}
-.ggrid {{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}}
-.gnum {{display:flex;align-items:center;gap:.6rem;margin-bottom:.45rem}}
-.gnum b {{font-size:1.35rem;color:{INK};font-variant-numeric:tabular-nums}}
 .gcard small {{margin:.35rem 0 0;font-size:.74rem}}
-.gnum small {{margin:0}}
-.gcard .bar {{height:.45rem;background:#EAE3D6}}
-.mix {{display:flex;height:.75rem;overflow:hidden;margin:.2rem 0 .5rem;border-radius:4px}}
-.short {{background:#9fd3c7}} .medium {{background:{VIOLET}}} .long {{background:#2b2d6e}}
-.legend {{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.74rem;color:{MUTED}}}
-.legend span {{display:flex;align-items:center;gap:.3rem}}
-.legend i {{width:.6rem;height:.6rem;border-radius:2px;display:inline-block}}
-.legend b {{color:{INK}}}
-.rhythm {{position:relative;height:3.2rem;display:flex;align-items:end;gap:2px;border-bottom:1px solid #CDBEA6}}
-.rhythm i {{flex:1;max-width:1.2rem;min-height:2px;border-radius:2px 2px 0 0;background:{VIOLET}}}
-.rhythm em {{position:absolute;left:0;right:0;border-top:1.5px dashed {INK};pointer-events:none}}
-@media (max-width:1100px) {{.ggrid {{grid-template-columns:1fr}} .stats {{grid-template-columns:repeat(2,1fr)}}}}
+.rsvg {{display:block;width:100%;height:auto;overflow:visible;font-family:"Source Sans Pro",sans-serif}}
+.rsvg .rg {{stroke:#ECE5D9;stroke-width:1}}
+.rsvg .raxis {{stroke:#BFB09A;stroke-width:1}}
+.rsvg .ry {{font-size:10px;fill:{MUTED};text-anchor:end}}
+.rsvg .rx {{font-size:10px;fill:{MUTED};text-anchor:middle}}
+.rsvg .rxl {{font-size:10.5px;fill:{MUTED};text-anchor:middle}}
+.rsvg .rline {{fill:none;stroke:#8C8174;stroke-width:1.5;stroke-linejoin:round}}
+.rsvg .rnum {{font-size:9.5px;font-weight:700;fill:{INK};text-anchor:middle;paint-order:stroke;stroke:{CARD};
+    stroke-width:3px;stroke-linejoin:round}}
+.rsvg circle {{cursor:help;fill:{RHYTHM_C};stroke:{CARD};stroke-width:1.5}}
+@media (max-width:1100px) {{.stats {{grid-template-columns:repeat(2,1fr)}}}}
 /* detector bar: in place first; floats at the top with a frosted-glass look once scrolled past (FLOAT_JS) */
 .st-key-dbar_js {{position:absolute!important;width:0;height:0;overflow:hidden}}
 .st-key-dbar_wrap {{align-self:center;width:min(100%,44rem);margin:4rem auto 2rem}}
@@ -1142,21 +1164,53 @@ body.dbar-float::after {{content:"";position:fixed;left:0;right:0;top:0;height:7
 small.path .logo, .truth .logo {{vertical-align:-.25rem;margin:0 .1rem}}
 .ilegend {{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.2rem;margin-top:-.6rem}}
 .ilegend span {{display:inline-flex;align-items:center;gap:.35rem;font-size:.9rem;font-weight:700}}
-.waffle .calm, .key .calm {{background:#E2D9C9}}
 /* corners: smaller, Mac-like radii (panels 14, boxes 12, text box 10, buttons 8, chips 6) */
 .st-key-editor, .glance, .st-key-q1, .st-key-q2, .st-key-q3, .st-key-detector_bar {{border-radius:14px!important}}
 .st-key-detector_bar.floating {{border-radius:18px!important}}
 .q1 > div, [class*="st-key-card_"], .answer-bar, .gcard, .stats {{border-radius:12px!important}}
 .st-key-editor [data-testid="stTextAreaRootElement"], .st-key-editor [data-baseweb="textarea"],
 .st-key-editor [data-baseweb="textarea"] > div, .st-key-editor textarea {{border-radius:10px!important}}
-.st-key-editor button, .st-key-history_pick [data-baseweb="select"] > div, .hflag {{border-radius:8px!important}}
-.mchip, .truth, .sigtag, .tag, .pill, .ans-head .pct, .pick {{border-radius:6px!important}}
+.st-key-editor button, .hflag {{border-radius:8px!important}}
+.mchip, .truth, .sigtag, .tag, .ans-head .pct, .pick {{border-radius:6px!important}}
 /* continuous (squircle) corners like macOS, in browsers that support corner-shape */
 @supports (corner-shape: squircle) {{
   .st-key-editor, .glance, .st-key-q1, .st-key-q2, .st-key-q3, .st-key-detector_bar, .q1 > div,
   [class*="st-key-card_"], .answer-bar, .gcard, .stats, .st-key-editor [data-testid="stTextAreaRootElement"],
   .st-key-editor button, .hflag {{corner-shape:superellipse(1.6)}}
 }}
+/* corpus panel (overview + Question 1 across the test set) */
+.st-key-corpus {{background:{PAPER};border:1px solid {LINE};border-radius:14px!important;padding:1.8rem 2rem;
+    box-shadow:0 1px 2px #3b2a1a0f;gap:1.3rem!important;margin-bottom:2.5rem}}
+.ctitle h2 {{font-size:clamp(1.6rem,2.1vw,2.1rem)!important;margin:0!important;padding:0!important}}
+.ctitle p {{margin:.3rem 0 0;color:{MUTED};font-size:1rem}}
+.scanhead {{margin:0 0 .4rem .2rem}}
+.st-key-cfilters {{background:{CARD};border:1px solid {LINE};border-radius:12px;padding:1rem 1.2rem}}
+.st-key-cfilters label p {{font-size:.85rem!important;font-weight:700;color:{MUTED}!important}}
+.chdr {{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-top:1rem}}
+.chdr > div {{background:{CARD};border:1px solid {LINE};border-radius:12px;padding:.8rem 1rem}}
+.chdr > div:first-child {{background:{INK};border-color:{INK}}} .chdr > div:first-child * {{color:#FBF8F2!important}}
+.chdr b {{display:block;font-size:clamp(1.4rem,1.9vw,1.9rem);font-weight:800;line-height:1.1;color:{INK}}}
+.chdr span {{font-size:.88rem;color:{INK}}} .chdr em {{font-style:normal;color:{MUTED};margin-left:.2rem}}
+@media (max-width:1000px) {{.chdr {{grid-template-columns:repeat(2,1fr)}}}}
+.kbar {{position:relative;height:.4rem;background:#EAE3D6;border-radius:999px;margin-top:.5rem}}
+.kbar i {{display:block;height:100%;border-radius:999px}}
+.kbar i {{background:#8A6A4B}}
+.ttrain h3 {{font-size:1.15rem!important;margin:0 0 .8rem!important;padding:0!important}}
+.ttrain .sub {{font-weight:400;color:{MUTED};font-size:.85rem;margin-left:.3rem;text-transform:none;letter-spacing:0}}
+.ttrain h4 {{font-size:.76rem!important;text-transform:uppercase;letter-spacing:.07em;color:{MUTED}!important;
+    margin:1.3rem 0 .6rem!important;padding:1rem 0 0!important;font-weight:700;border-top:1px solid {LINE}}}
+.ttrain small {{font-size:.76rem;margin-top:.5rem;color:{MUTED}}}
+.dkey {{display:flex;align-items:flex-start;gap:.6rem;margin:.55rem 0}}
+.dkey i {{flex:none;width:1rem;height:1rem;border-radius:3px;margin-top:.2rem}}
+.dkey b {{display:block;font-size:1rem;color:{INK}}} .dkey span {{font-size:.88rem;color:{MUTED}}}
+.chead {{display:flex;gap:.8rem;align-items:flex-start}}
+.chead h3 {{font-size:1.15rem!important;margin:0!important;padding:0!important}}
+.chead p {{margin:.25rem 0 0;color:{MUTED};font-size:.9rem;line-height:1.4}}
+.cletter {{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;
+    background:{ACCENT};color:white;font-weight:700;font-size:.95rem}}
+.clegend {{display:inline-flex;align-items:center;gap:.35rem;margin:.55rem 1.1rem 0 0;font-size:.92rem;color:{INK}}}
+.clegend i {{width:.85rem;height:.85rem;border-radius:3px;display:inline-block}}
+.clegend b {{font-size:1rem;line-height:1}}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1166,32 +1220,24 @@ st.markdown('<h1 class="apptitle">AI Scanner</h1>', unsafe_allow_html=True)
 with st.container(key="dbar_js"):
     st.iframe(FLOAT_JS, height=1)
 
+# Overview first: the whole test set, then the scanner for one text (details on demand).
+corpus_section()
+st.markdown(
+    '<div class="ctitle scanhead"><h2>Check a single text</h2><p>Paste a text or pick a random SIG text</p></div>',
+    unsafe_allow_html=True,
+)
+
 
 def scan_text():
-    """Scan button callback: keep the text as the scanned one (the detector switch reruns the page) and log it."""
+    """Scan button callback: keep the text as the scanned one (the detector switch reruns the page)."""
     text = st.session_state.get("input_text", "")
     st.session_state["empty_scan"] = not text.strip()
     if text.strip():
         st.session_state["scanned"] = text
-        remember(text)
 
 
 left, right = st.columns([1.1, 1], gap="medium")
 with left, st.container(key="editor"):
-    history = st.session_state.get("history", [])
-    st.selectbox(
-        "History",
-        range(len(history)),
-        index=None,
-        key="history_pick",
-        on_change=load_history,
-        format_func=history_label,
-        placeholder=f"History · {len(history)} earlier scan{'s' * (len(history) != 1)}"
-        if history
-        else "History · nothing scanned yet",
-        disabled=not history,
-        label_visibility="collapsed",
-    )
     text = st.text_area(
         "Paragraph to scan",
         height=440,
@@ -1227,9 +1273,6 @@ if scanned:
     c5 = paths["c5"]
     final5 = c5.final()
     is_ai = max(final5, key=final5.get) != "human"  # same rule as the evaluation
-    for h in st.session_state.get("history", []):
-        if h["text"] == scanned:
-            h["verdict"] = f"AI {1 - final5['human']:.0%}" if is_ai else f"human {final5['human']:.0%}"
     q1_section(detector, scanned, c5, is_ai)
     q2_section(detector, scanned, c5, is_ai)
     q3_section(detector, scanned, paths["q3"], is_ai, final5["human"])

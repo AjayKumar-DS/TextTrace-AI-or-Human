@@ -1,7 +1,7 @@
-"""Build demo/sig_sample.parquet: a small, balanced set of SIG test texts for the app's "Random SIG text" button.
+"""Build app_data/sig_sample.parquet: a small, balanced set of SIG test texts for the app's "Random SIG text" button.
 
 SIG is held out from training, so every text here is new to all detectors.
-Run from the repo root (needs DATA/ and SPARSE_REPRESENTATION/):  python demo/make_sig_sample.py
+Run from the repo root (needs DATA/ and SPARSE_REPRESENTATION/):  python app_data/make_sig_sample.py
 """
 
 import pandas as pd
@@ -24,6 +24,6 @@ out = (pd.concat([ai, human])[["id", "is_ai", "task5", "model"]]
        .rename(columns={"is_ai": "label", "task5": "task"}).merge(text, on="id"))
 out["model"] = out["model"].where(out["label"] != "human", None)
 out = out.sample(frac=1, random_state=SEED).reset_index(drop=True)
-out.to_parquet("demo/sig_sample.parquet", index=False)
+out.to_parquet("app_data/sig_sample.parquet", index=False)
 print(len(out), "rows")
 print(out.groupby(["label", "task"]).size().to_string())
