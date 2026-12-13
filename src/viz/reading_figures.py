@@ -42,7 +42,7 @@ TASK_COLORS = {
     "scratch": "#e0675a",
 }
 # Question 1
-HUMAN_AI_COLORS = {"human": "#2f9e77", "AI": "#e0675a"}
+HUMAN_AI_COLORS = {"human": "#2F6CA8", "AI": "#A9501B"}  # blue / orange, same as the corpus views
 
 # beige palette shared with app.py
 CARD = "#FBF8F2"  # figure background (same as the cards around it)
@@ -56,6 +56,12 @@ HOVER = dict(
     font=dict(color=INK, size=13),
     align="left",
 )
+
+
+def _blend(color: str, base: str, t: float) -> str:
+    """`color` mixed `t` of the way from `base` (0 = base, 1 = color), as a solid hex."""
+    rgb = [round(int(base[i : i + 2], 16) * (1 - t) + int(color[i : i + 2], 16) * t) for i in (1, 3, 5)]
+    return "#{:02X}{:02X}{:02X}".format(*rgb)
 
 
 def _ordered(path: ReadingPath, order: list[str]) -> np.ndarray:
@@ -269,10 +275,11 @@ def polygon_figure(
 
 
 def stream_figure(
-    path: ReadingPath, order: list[str], colors: dict, height: int = 470, icons: dict | None = None
+    path: ReadingPath, order: list[str], colors: dict, height: int = 470, icons: dict | None = None,
+    soft: bool = False,
 ) -> go.Figure:
     """`icons` (class -> image URI): the plotly legend is hidden because the app draws one with logos under the
-    chart."""
+    chart. `soft`: pale fills with a full-colour edge line, for two-class charts where solid blocks would dominate."""
     P = _ordered(path, order)
     x = np.arange(1, len(P) + 1)
     fig = go.Figure()
@@ -296,8 +303,9 @@ def stream_figure(
                 name=c,
                 stackgroup="one",
                 mode="lines",
-                line=dict(width=0.5, color=colors[c]),
-                fillcolor=colors[c],
+                # soft: only the bottom band keeps an edge line; the top band's edge is always at 100 %
+                line=dict(width=(2.5 if j < len(order) - 1 else 0) if soft else 0.5, color=colors[c]),
+                fillcolor=_blend(colors[c], CARD, 0.35) if soft else colors[c],
                 hovertemplate=f"<span style='color:{colors[c]}'>■</span> {c}  <b>%{{y:.0f}}%</b><extra></extra>",
             )
         )
@@ -321,7 +329,7 @@ def stream_figure(
     sub = ReadingPath(path.detector, order, path.words, P)
     last_x = -1e9
     for i, cls in stable_turning_points(sub)[1:8]:
-        fig.add_vline(x=i + 1, line=dict(color=CARD, width=2, dash="dot"))
+        fig.add_vline(x=i + 1, line=dict(color=INK if soft else CARD, width=1.5 if soft else 2, dash="dot"))
         if i + 1 - last_x < 0.08 * len(x):  # too close to the previous label: line only, no text
             continue
         last_x = i + 1
@@ -338,7 +346,7 @@ def stream_figure(
         hovermode="x unified",
         showlegend=not icons,
         hoverlabel=HOVER,
-        legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center", yanchor="top"),
+        legend=dict(orientation="h", y=-0.2, x=0.5, xanchor="center", yanchor="top", traceorder="normal"),
         xaxis=dict(title=dict(text="words read", standoff=6), range=[1, max(len(x), 2)], gridcolor=GRID),
         yaxis=dict(
             title=dict(text="probability (%)", standoff=12),
