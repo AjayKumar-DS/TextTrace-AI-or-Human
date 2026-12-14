@@ -22,7 +22,10 @@ from src.ml.reading_path import (
     stable_turning_points,
     tfidf_reading_paths,
 )
-from src.viz.corpus_views import GEN_C as AI_C, HUMAN_C, corpus_section
+from src.viz.corpus_views import GEN_C as AI_C, HUMAN_C, corpus_section, load_predictions
+from src.viz.extra_views import logistic_figure, signal_cloud_html, signal_figure, space_figure
+from src.viz.gallery import load_probs, triangle_figure
+from src.viz.summary import cards_html, result_from_paths, said_figure, story_html
 from src.viz.reading_figures import (
     HUMAN_AI_COLORS,
     MODEL_COLORS,
@@ -357,6 +360,19 @@ def q1_section(detector, scanned, c5, is_ai):
                 q1_html(scanned, chunks, scores, p_human_words, is_ai),
                 unsafe_allow_html=True,
             )
+            words = [m.group() for m in chunks]
+            left_col, right_col = st.columns([1.6, 1], gap="medium")
+            with left_col, st.container(key="card_q1_signal"):
+                st.markdown("<h3>Human ↔ AI signal, word by word</h3>", unsafe_allow_html=True)
+                st.plotly_chart(signal_figure(words, scores), width="stretch", theme=None,
+                                config={"displayModeBar": False})
+                st.caption("Above zero = the word pushes toward human, below = toward AI. Bars are single words; "
+                           "the filled line averages 5 words, so stretches of human- or AI-like writing show as "
+                           "hills and valleys. Hover a bar for its word.")
+            with right_col, st.container(key="card_q1_tcloud"):
+                st.markdown("<h3>Signal word cloud</h3>", unsafe_allow_html=True)
+                st.markdown(signal_cloud_html(words, scores), unsafe_allow_html=True)
+                st.caption("Size = how hard the word pushes in total over the text; darker = stronger.")
             with st.container(key="card_q1_stream"):
                 st.markdown(
                     "<h3>How the verdict forms while reading</h3>",
@@ -439,6 +455,15 @@ def q2_section(detector, scanned, c5, is_ai):
                 f"tasks); they add up to 100%. The task answer ignores the human bar.</small>",
                 unsafe_allow_html=True,
             )
+        with st.container(key="card_q2_space"):
+            st.markdown("<h3>Your text among 240 held-out SIG texts, in 3D</h3>", unsafe_allow_html=True)
+            st.plotly_chart(space_figure(load_classifier(), scanned), width="stretch", theme=None,
+                            config={"displayModeBar": False, "scrollZoom": True})
+            st.caption("Drag to rotate, scroll to zoom. Each dot is a SIG test text, coloured by its real writing "
+                       "task; texts the TF-IDF model sees alike sit close together. The three axes are the main "
+                       "directions (PCA) of the model's five class scores, with the share of variation each one "
+                       "explains. Click a task in the legend to hide it."
+                       + (" This map always uses the TF-IDF model." if detector != "TF-IDF LR" else ""))
 
 
 def q3_section(detector, scanned, q3, is_ai, c5_human=0.0):
@@ -661,13 +686,10 @@ def sentence_heatmap(chunks, scores, text, peak):
     <div class="picks">{picks or "<small>Add more sentences to compare them.</small>"}</div></div>"""
 
 
-def q1_html(text, chunks, scores, p_human, is_ai):
-    p_ai = 1 - p_human
-    color = AI_C if is_ai else HUMAN_C
-    verdict = "Likely AI-written" if is_ai else "Likely human-written"
-    peak = max(map(abs, scores), default=0) or 1
+def highlight_parts(text, chunks, scores, peak):
+    """The text as HTML spans shaded by each word's push (human blue <-> AI orange), plus the unread rest. Highlighted
+    text flows in one block; "/" marks a line break and "¶" a paragraph break."""
 
-    # Highlighted text flows in one block; "/" marks a line break and "¶" a paragraph break.
     def gap(space):
         return (
             ' <b class="br">¶</b> '
@@ -688,6 +710,15 @@ def q1_html(text, chunks, scores, p_human, is_ai):
     rest = " ".join(text[end:].split())
     if rest:
         parts.append(f' <span class="unread">{escape(rest)}</span>')
+    return parts, rest
+
+
+def q1_html(text, chunks, scores, p_human, is_ai):
+    p_ai = 1 - p_human
+    color = AI_C if is_ai else HUMAN_C
+    verdict = "Likely AI-written" if is_ai else "Likely human-written"
+    peak = max(map(abs, scores), default=0) or 1
+    parts, rest = highlight_parts(text, chunks, scores, peak)
 
     totals = Counter()
     for m, s in zip(chunks, scores):
@@ -1211,6 +1242,54 @@ small.path .logo, .truth .logo {{vertical-align:-.25rem;margin:0 .1rem}}
 .clegend {{display:inline-flex;align-items:center;gap:.35rem;margin:.55rem 1.1rem 0 0;font-size:.92rem;color:{INK}}}
 .clegend i {{width:.85rem;height:.85rem;border-radius:3px;display:inline-block}}
 .clegend b {{font-size:1rem;line-height:1}}
+.xcloud {{display:block;width:100%;height:auto;margin:.3rem 0 .4rem}}
+/* one-page summary */
+.st-key-page_view {{display:flex;justify-content:center;margin:-.6rem 0 .4rem}}
+.st-key-sum_editor, .st-key-sum_answers {{background:{PAPER};border:1px solid {LINE};border-radius:14px;
+    padding:1.1rem 1.2rem;gap:.7rem!important}}
+.sumheat h3, [class*="st-key-card_s_"] h3 {{font-size:1rem!important;margin:0 0 .3rem!important;padding:0!important}}
+.sumheat .heat-text {{max-height:9.5rem;overflow-y:auto;font-size:.92rem;line-height:1.75;padding:.6rem .7rem;
+    background:{CARD};border:1px solid {LINE};border-radius:10px}}
+.sumheat .heat-text span {{border-radius:3px;padding:0 .08rem}}
+.cards {{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.5rem;align-items:stretch}}
+.acard {{background:{CARD};border:1px solid {LINE};border-radius:12px;padding:.8rem .9rem;display:flex;
+    flex-direction:column;gap:.35rem;transition:opacity .2s}}
+.acard.off {{opacity:.5}}
+.aq {{font-size:.8rem;font-weight:700;color:{MUTED};text-transform:uppercase;letter-spacing:.05em;display:flex;
+    align-items:center;gap:.45rem}}
+.anum, .snum {{display:inline-grid;place-items:center;width:1.45rem;height:1.45rem;border-radius:50%;background:{INK};
+    color:white;font-size:.8rem;font-weight:700;flex:none}}
+.snum {{margin-right:.5rem;vertical-align:middle}}
+.abig {{font-size:clamp(1.35rem,1.9vw,1.9rem);font-weight:800;line-height:1.1}}
+.apct {{font-size:.95rem;font-weight:700;color:{MUTED};margin-left:.45rem}}
+.adash {{color:{MUTED}}}
+.aarrow {{align-self:center;font-size:1.4rem;color:{MUTED}}}
+.anote {{font-size:.75rem;color:{MUTED};font-style:italic}}
+.trust {{font-size:.82rem;line-height:1.4;color:{INK};display:flex;gap:.4rem;align-items:flex-start}}
+.trust span {{flex:none;font-weight:800}}
+.trust.ok span {{color:#2E7D4F}} .trust.warn span {{color:#B5651D}}
+.story {{background:{CARD};border:1px solid {LINE};border-left:4px solid {ACCENT};border-radius:10px;
+    padding:.8rem 1rem;font-size:.95rem;line-height:1.55;color:{INK};margin-top:.7rem}}
+@media (max-width:1000px) {{.cards {{grid-template-columns:1fr}} .aarrow {{transform:rotate(90deg)}}}}
+/* gallery of extra Q2 / Q3 views */
+.st-key-gallery {{background:{PAPER};border:1px solid {LINE};border-radius:14px!important;padding:1.8rem 2rem;
+    box-shadow:0 1px 2px #3b2a1a0f;gap:1.3rem!important;margin-top:2.5rem}}
+.ghead {{display:flex;gap:.8rem;align-items:flex-start}}
+.ghead h3 {{font-size:1.15rem!important;margin:0!important;padding:0!important}}
+.ghead p {{margin:.3rem 0 0;color:{INK};font-size:.95rem;line-height:1.45}}
+.gnum {{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:{INK};
+    color:white;font-weight:700;font-size:.95rem}}
+.gq {{font-size:.72rem;font-weight:700;color:{MUTED};border:1px solid {LINE};border-radius:999px;padding:.1rem .5rem;
+    margin-left:.4rem;vertical-align:middle;letter-spacing:.03em}}
+.chord {{display:block;width:100%;max-width:560px;margin:0 auto}}
+.chord path {{stroke:{CARD};stroke-width:1}}
+.chord .chrib {{opacity:.62;transition:opacity .15s}} .chord .chrib:hover {{opacity:.95}}
+.chord .chname {{font-size:15px;font-weight:700}}
+.stable {{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.8rem}}
+.stable th, .stable td {{padding:.3rem .5rem;border-bottom:1px solid {LINE};text-align:right;color:{INK}}}
+.stable tr:first-child th {{font-weight:600;color:{MUTED};font-size:.78rem;vertical-align:bottom}}
+.stable th:first-child {{text-align:left;white-space:nowrap}}
+.stable th i {{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.4rem}}
 </style>
 """,
     unsafe_allow_html=True,
@@ -1220,14 +1299,6 @@ st.markdown('<h1 class="apptitle">AI Scanner</h1>', unsafe_allow_html=True)
 with st.container(key="dbar_js"):
     st.iframe(FLOAT_JS, height=1)
 
-# Overview first: the whole test set, then the scanner for one text (details on demand).
-corpus_section()
-st.markdown(
-    '<div class="ctitle scanhead"><h2>Check a single text</h2><p>Paste a text or pick a random SIG text</p></div>',
-    unsafe_allow_html=True,
-)
-
-
 def scan_text():
     """Scan button callback: keep the text as the scanned one (the detector switch reruns the page)."""
     text = st.session_state.get("input_text", "")
@@ -1236,11 +1307,11 @@ def scan_text():
         st.session_state["scanned"] = text
 
 
-left, right = st.columns([1.1, 1], gap="medium")
-with left, st.container(key="editor"):
+def editor(height):
+    """Text box with the Scan and Random SIG text buttons; returns the text in the box."""
     text = st.text_area(
         "Paragraph to scan",
-        height=440,
+        height=height,
         key="input_text",
         label_visibility="collapsed",
         placeholder="Paste or write your paragraph here…",
@@ -1253,26 +1324,130 @@ with left, st.container(key="editor"):
             on_click=pick_random_sig,
             key="random",
         )
-with right:
-    st.markdown(glance_html(text), unsafe_allow_html=True)
+    return text
 
-if st.session_state.pop("empty_scan", False):
-    st.warning("Enter a paragraph before scanning.")
 
-scanned = st.session_state.get("scanned")
-if scanned:
-    detector = detector_bar(scanned)
+def scan(detector, scanned):
+    """Reading paths for the scanned text, or None (with a warning) when the detector cannot run here."""
     try:
         with st.spinner("Scanning…"):
-            paths = reading_paths(detector, scanned, CODE_VERSION)
+            return reading_paths(detector, scanned, CODE_VERSION)
     except Exception as err:  # e.g. torch / transformers not installed, or the model cannot be downloaded
-        st.warning(
-            f"{detector} is not available here: {err}. Switch to another detector."
-        )
-        st.stop()
+        st.warning(f"{detector} is not available here: {err}. Switch to another detector.")
+        return None
+
+
+def question_sections(detector, scanned, paths):
     c5 = paths["c5"]
     final5 = c5.final()
     is_ai = max(final5, key=final5.get) != "human"  # same rule as the evaluation
     q1_section(detector, scanned, c5, is_ai)
     q2_section(detector, scanned, c5, is_ai)
     q3_section(detector, scanned, paths["q3"], is_ai, final5["human"])
+
+
+def full_page():
+    """The long page: the data dashboard first, then the scanner with every view per question."""
+    corpus_section()
+    st.markdown(
+        '<div class="ctitle scanhead"><h2>Check a single text</h2><p>Paste a text or pick a random SIG text</p></div>',
+        unsafe_allow_html=True,
+    )
+    left, right = st.columns([1.1, 1], gap="medium")
+    with left, st.container(key="editor"):
+        text = editor(440)
+    with right:
+        st.markdown(glance_html(text), unsafe_allow_html=True)
+    if st.session_state.pop("empty_scan", False):
+        st.warning("Enter a paragraph before scanning.")
+    scanned = st.session_state.get("scanned")
+    if scanned:
+        detector = detector_bar(scanned)
+        paths = scan(detector, scanned)
+        if paths:
+            question_sections(detector, scanned, paths)
+
+
+def summary_chart(fig, key, zoom=False):
+    st.plotly_chart(fig, key=key, width="stretch", theme=None,
+                    config={"displayModeBar": False, "scrollZoom": zoom})
+
+
+def summary_page():
+    """One page: the text and the three answers with how far to trust them, then one chart per question that places
+    the text among the held-out test texts. Everything else opens on demand."""
+    names = list(DETECTORS)
+    left, right = st.columns([1, 2.1], gap="medium")
+    with left, st.container(key="sum_editor"):
+        editor(150)
+        heat = st.empty()
+    scanned = st.session_state.get("scanned")
+    with right, st.container(key="sum_answers"):
+        detector = st.segmented_control(
+            "Detector", names, default=names[0], key="detector", label_visibility="collapsed",
+            format_func=lambda d: f"{DETECTORS[d]['icon']} {d}",
+        ) or names[0]
+        paths = scan(detector, scanned) if scanned else None
+        result = result_from_paths(paths["c5"], paths["q3"]) if paths else None
+        st.markdown(cards_html(result) + story_html(result), unsafe_allow_html=True)
+        if result and detector != "TF-IDF LR":
+            st.caption("The answers come from the neural probe; the trust figures, the word colours and the test-set "
+                       "dots below come from the TF-IDF detector.")
+    if st.session_state.pop("empty_scan", False):
+        st.warning("Enter a paragraph before scanning.")
+    if scanned:
+        chunks, scores, _ = word_evidence_parts(load_classifier(), scanned)
+        peak = max(map(abs, scores), default=0) or 1
+        parts, _ = highlight_parts(scanned, chunks, scores, peak)
+        heat.markdown(
+            f'<div class="sumheat"><h3>What the detector read</h3>{scale_html(TEXT_TOP)}'
+            f'<div class="heat-text">{"".join(parts)}</div></div>',
+            unsafe_allow_html=True,
+        )
+
+    c1, c2, c3 = st.columns(3, gap="medium")
+    with c1, st.container(key="card_s_q1"):
+        st.markdown('<h3><span class="snum">1</span>Where your text sits on the S-curve</h3>', unsafe_allow_html=True)
+        fig = logistic_figure(load_predictions(), 0.5, per_label=500, height=340,
+                              mark=result["p_ai"] if result else None)
+        fig.update_layout(showlegend=False, margin=dict(t=10))
+        fig.update_xaxes(title=dict(text="linear score z (log-odds of AI vs human)", font=dict(size=12)))
+        summary_chart(fig, "s_q1")
+        st.caption("Dots are held-out test texts at their true answer (blue = human, light / dark orange = "
+                   "AI-modified / AI-generated). The model sums its word weights into one score and the S-curve "
+                   "turns it into P(AI); past the dashed line = called AI.")
+    with c2, st.container(key="card_s_q2"):
+        st.markdown('<h3><span class="snum">2</span>How the AI involvement splits</h3>', unsafe_allow_html=True)
+        fig = triangle_figure(load_probs(), None, per_task=300, height=360,
+                              mark=result["triangle"] if result else None)
+        fig.update_layout(showlegend=False, margin=dict(l=65, r=65, t=30, b=30),
+                          ternary_caxis_title_text="<b>generated</b>")
+        fig.update_traces(selector=dict(name="your text"), mode="markers")
+        summary_chart(fig, "s_q2")
+        st.caption("★ = your text. Dots are AI test texts, coloured by their real task (blue polish, amber rewrite, "
+                   "violet generate, red scratch). Corners = certain, edges = torn between two: polish and rewrite "
+                   "smear along their shared edge, because the detector sees the edit, not which kind.")
+    with c3, st.container(key="card_s_q3"):
+        model = result["model"] if result else None
+        st.markdown('<h3><span class="snum">3</span>'
+                    + (f"When it says {escape(model)}…" if model else "How often each model answer is right")
+                    + "</h3>", unsafe_allow_html=True)
+        summary_chart(said_figure(model, height=340), "s_q3")
+        st.caption("Per model: solid bar = B-test (sources seen in training), faded bar = SIG (a new source). The gap "
+                   "between the two is our domain-shift finding. SIG has no llama texts, so a llama answer there is "
+                   "always wrong.")
+
+    with st.container(horizontal=True, key="sum_more"):
+        more = st.toggle("Show all evidence for this text", key="sum_evidence", disabled=not scanned)
+        data = st.toggle("Explore the data", key="sum_data")
+    if more and paths:
+        question_sections(detector, scanned, paths)
+    if data:
+        corpus_section()
+
+
+# The one-page summary (summary_page above) is parked. To bring back the switch, replace full_page() with:
+#     view = st.segmented_control("View", ["Summary", "Full page"], default="Summary", key="page_view",
+#                                 label_visibility="collapsed") or "Summary"
+#     summary_page() if view == "Summary" else full_page()
+full_page()

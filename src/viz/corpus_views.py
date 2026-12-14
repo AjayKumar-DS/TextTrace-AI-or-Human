@@ -516,3 +516,43 @@ def corpus_section():
                       "the model's own rule for 99% of texts.")
             s2.slider("Score range", 0.0, 1.0, step=0.05, key="c_range",
                       help="Same as dragging across chart D. Double-click the chart to clear.")
+
+        # Row 4: how the calls add up (confusion matrix) next to what the model learned (word cloud).
+        from src.viz.extra_views import CONFUSION_VIEWS, confusion_figure, learned_cloud_html  # here: it imports us
+
+        c1, c2 = st.columns([1, 1.15], gap="medium")
+        with c1, st.container(key="card_c_confusion"):
+            view = st.session_state.get("c_conf_view") or CONFUSION_VIEWS[0]  # the switch below; read first for the note
+            fig, acc = confusion_figure(sel_df, sel["threshold"], view)
+            if view == CONFUSION_VIEWS[0]:
+                note = (f"{len(sel_df):,} test texts · threshold {sel['threshold']:.2f} · accuracy {acc:.1%}"
+                        " · follows filters and threshold")
+            else:
+                n_ai = int((sel_df["label"] != "human").sum())
+                note = (f"{n_ai:,} AI test texts (the question is only asked for AI texts) · accuracy {acc:.1%}"
+                        " · follows filters")
+            st.markdown(head("E", "Confusion matrix", note), unsafe_allow_html=True)
+            st.segmented_control("Question", CONFUSION_VIEWS, default=CONFUSION_VIEWS[0], key="c_conf_view",
+                                 label_visibility="collapsed")
+            chart(fig, "c_conf_fig")
+        with c2, st.container(key="card_c_cloud"):
+            st.markdown(head("F", "Words the model learned", "Bigger = heavier weight in the logistic regression"),
+                        unsafe_allow_html=True)
+            view = st.segmented_control("Cloud", ["Human vs AI", "Which model"], default="Human vs AI",
+                                        key="c_cloud_view", label_visibility="collapsed") or "Human vs AI"
+            st.markdown(learned_cloud_html(view), unsafe_allow_html=True)
+
+        # Row 5: the logistic regression behind Question 1, drawn as the classic S-curve.
+        from src.viz.extra_views import logistic_figure
+
+        with st.container(key="card_c_logistic"):
+            st.markdown(head("G", "What the logistic regression looks like",
+                             "Each dot is a test text at its true answer (human = 0, AI = 1), placed by the model's "
+                             "linear score · follows filters and threshold · up to 1,200 dots per label"),
+                        unsafe_allow_html=True)
+            chart(logistic_figure(sel_df, sel["threshold"]), "c_logit_fig")
+            st.caption("The model adds up one weight per word or letter pattern (400,000 TF-IDF features) into a "
+                       "single score z, then squeezes it through the S-shaped sigmoid to get P(AI). Texts past the "
+                       "dashed threshold are called AI. Dots on the wrong side are the mistakes counted in chart E. "
+                       "The 5-class model's z is log(P(any AI task) / P(human)), so it is exactly the score the "
+                       "detector uses.")
