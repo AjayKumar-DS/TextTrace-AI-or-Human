@@ -1,4 +1,4 @@
-﻿# AI vs Human Text Detection
+# AI vs Human Text Detection
 
 Combined project for Applied Machine Learning and Visualization.
 
@@ -6,44 +6,31 @@ Flow: Input text -> Q1 (AI or human?) -> Q2 (which writing task?) / Q3 (which LL
 
 ## Structure
 
-| Folder                       | Purpose                                              |
-| ---------------------------- | ---------------------------------------------------- |
-| `data/raw`, `data/processed` | Original and cleaned datasets                        |
-| `notebooks/`                 | Experiments only                                     |
-| `src/ml/`                    | Model training (`train.py`) and the classifier used by the app (`classifier.py`) |
-| `app.py`                     | Streamlit app (see [App](#app) below)                |
-| `artifacts/`                 | Models, metrics, predictions, figures (outputs only) |
+| Path                   | Purpose                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------- |
+| `app.py`               | Streamlit app: page layout and wiring only (see [App](#app) below)            |
+| `models/`              | Trained TF-IDF + logistic-regression models, `classifier.py`, `reading_path.py` |
+| `calculations/`        | Numbers behind the views: `scan.py` (runs the detector on a text), `accuracy.py`, `word_evidence.py` |
+| `visuals/`             | What the screen shows, one folder per part (below)                            |
+| `scripts/`             | Offline: `make_app_data.py` builds `data/app_inputs/` (needs `data/raw/`)     |
+| `data/tfidf_features/` | TF-IDF vectorizer and `meta_tfidf.parquet` (one row per text, with its split) |
+| `data/app_inputs/`     | Small files the app reads (built by `scripts/make_app_data.py`)               |
+| `data/raw/`            | Cleaned text data, not in git (only needed to rebuild `data/app_inputs/`)     |
 
-> The `data/raw`, `data/processed` rows above come from the original template. The experiment data now lives in `DATA/` (see below).
+The `visuals/` folders (each question has the same files: `colours.py`, `*_chart.py`, `html_parts.py`, `panels.py`, `style.css`):
 
-## Data and features
-
-`DATA/` is not in git. Download it from Google Drive.
-
-```text
-DATA/                                   # not in git — download from Google Drive
-â”œâ”€â”€ initial_cleaned_saperated_data/     # per-source cleaned files (empty; cleaning will not be re-run)
-â”œâ”€â”€ package_all_feature_include/        # raw: structure only, no text cleaning
-â”‚   â”œâ”€â”€ train_B_peer_elephant_dig.parquet          [431M] 340,643 rows — training pool
-â”‚   â””â”€â”€ extra_testset_SIG.parquet                  [ 32M]  49,911 rows — held-out test set
-â”œâ”€â”€ package_all_feature_removed/        # clean: all 7 text-cleaning steps
-â”‚   â”œâ”€â”€ train_B_feature_cleaned.parquet
-â”‚   â””â”€â”€ extra_testset_SIG_feature_cleaned.parquet
-â””â”€â”€ package_with_markdown/              # with_markdown: steps 4–5 skipped (markdown kept)
-    â”œâ”€â”€ train_B_with_markdown_feature_cleaned.parquet
-    â””â”€â”€ extra_testset_SIG_with_markdown_feature_cleaned.parquet
-SPARSE_REPRESENTATION/
-â”œâ”€â”€ meta_tfidf.parquet                  # split: one row per text, part = train / B-val / B-test / SIG
-â”œâ”€â”€ tfidf_raw.joblib                    # TF-IDF fitted on train only (word 1–2 + char_wb 3–5, 400k features)
-â”œâ”€â”€ tfidf_clean.joblib
-â”œâ”€â”€ tfidf_with_markdown.joblib
-â””â”€â”€ config.json                         # which 2 text files belong to each version, n_words = 150
-```
+| Folder                | Shows                                                                 |
+| --------------------- | --------------------------------------------------------------------- |
+| `q1_ai_or_human/`     | Question 1: prediction gauge, word tug-of-war cloud, verdict chart, text coloured word by word |
+| `q2_writing_task/`    | Question 2: the ruler of AI involvement                               |
+| `q3_which_model/`     | Question 3: hexagon path, model stream, logos and legend              |
+| `detector_accuracy/`  | How often the detector is right (confusion matrix)                    |
+| `input_box/`          | The input box and its buttons                                         |
+| `hover_links/`        | `hover_links.js`: hovering a chart marks the word in the text         |
+| `shared/`             | Colours, screen layout, helpers, the reading-stream chart, base `style.css` |
 
 - The split is grouped by `group_id` (70 / 15 / 15), so texts about the same paper, question or original text never appear in two parts.
-- The six parquet files have exactly the same `id`s in the same row order.
-- The parquet files hold 340,643 + 49,911 rows. Only 6 models (`gpt_4o, claude, gemini, qwen, llama, deepseek`) plus all human texts are kept, so `meta_tfidf.parquet` has 293,316 rows.
-- Raw source data (PEER / ELEPHANT / MIRAGE) is not included. The notebooks in `notebooks/01_initial_data_cleaning/` are kept for reference only.
+- Only 6 models (`gpt_4o, claude, gemini, qwen, llama, deepseek`) plus all human texts are kept, so `meta_tfidf.parquet` has 293,316 rows.
 
 ## Setup
 
@@ -56,11 +43,9 @@ pip install -r requirements.txt
 ## Run
 
 ```powershell
-python src/ml/train.py --save-model        # train, evaluate, save model to artifacts/
 streamlit run app.py                        # AI Scanner app (http://localhost:8501)
+python -m scripts.make_app_data             # optional: rebuild data/app_inputs/ (needs data/raw/)
 ```
-
-Datasets are expected in `data/raw/`.
 
 ## App
 
@@ -72,7 +57,7 @@ Datasets are expected in `data/raw/`.
 
 `.streamlit/config.toml` keeps the app in light mode even when your system uses dark mode.
 
-The page opens with **Explore the data** (`src/viz/corpus_views.py`), a dashboard over all 293,316 texts.
+The page opens with **Explore the data**, a dashboard over all 293,316 texts.
 A header strip shows the split (training, validation, test, SIG). Source, model and task filters, a
 threshold slider and a score-range slider drive every view below.
 
@@ -85,8 +70,8 @@ threshold slider and a score-range slider drive every view below.
 
 Dragging across the task and model bars, B, C or D selects too, and every view updates. Blue means human, light orange AI-modified
 and dark orange AI-generated throughout; writing tasks take the colour of the label they produce. Training
-and split counts come from `SPARSE_REPRESENTATION/meta_tfidf.parquet`; detector scores come from
-`app_data/corpus_predictions.parquet`, built with `python -m app_data.make_corpus_views` (needs `DATA/`).
+and split counts come from `data/tfidf_features/meta_tfidf.parquet`; detector scores come from
+`data/app_inputs/corpus_predictions.parquet`, built with `python -m scripts.make_app_data` (needs `data/raw/`).
 
 Below it, the scanner checks a single text. Paste text into the box on the left. The **All at a glance**
 panel on the right updates when you leave the box: counts, a key-word cloud (words used more than once; bigger
@@ -100,6 +85,6 @@ sentence. Questions 2 and 3 appear below.
 Word strengths come straight from the logistic-regression weights on the TF-IDF features the model
 actually sees. The model reads only the first 150 words; anything after that is greyed out.
 
-The app uses `src/ml/classifier.py`, `SPARSE_REPRESENTATION/tfidf_clean.joblib`,
-`MODELS/lr_baseline_5class_clean.joblib` (questions 1 and 2) and
-`MODELS/lr_baseline_q3_6class_clean.joblib` (question 3).
+The app uses `models/classifier.py`, `data/tfidf_features/tfidf_clean.joblib`,
+`models/lr_baseline_5class_clean.joblib` (questions 1 and 2) and
+`models/lr_baseline_q3_6class_clean.joblib` (question 3).

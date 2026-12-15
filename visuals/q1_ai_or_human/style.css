@@ -1,0 +1,44 @@
+/* Question 1: the coloured text, the word tug-of-war cloud, the verdict chart and the prediction gauge */
+
+/* the scanned text coloured word by word (it takes the place of the text box) and its colour scale */
+.scale {display:flex;align-items:center;gap:.45rem;font-size:.72rem;font-weight:600}
+.scale i {width:7.5rem;height:.4rem;border-radius:999px}
+.heat-text {position:relative;font-size:.84rem;line-height:1.75;color:var(--ink);height:calc(var(--r2) - 6.5rem);
+    overflow-y:auto;box-sizing:border-box;padding:.35rem .6rem .35rem 0}
+.heat-text span {border-radius:.3rem;padding:.05rem .15rem;transition:opacity .12s}
+.heat-text .br {color:#A9B1BA;font-weight:400}
+.heat-text .unread {color:#A9B1BA;background:none}
+/* linked hover: words not read yet fade, the current word gets an outline (not colour alone) */
+.heat-text.reading span.ahead {opacity:.22}
+.heat-text span.here, .heat-text span.match {outline:2px solid var(--ink);outline-offset:1px}
+
+/* word tug-of-war cloud */
+.st-key-tug {padding:.7rem .9rem 1rem!important;gap:0!important}
+.st-key-tug [data-testid="stMarkdownContainer"], .st-key-tug [data-testid="stMarkdownContainer"] > div,
+.st-key-tug [data-testid="stElementContainer"] {height:100%;min-height:0}
+.tug {height:100%;display:flex;flex-direction:column;min-height:0}
+.tug .hempty {flex:1 1 auto;height:auto}
+.tcloud {flex:none;height:calc(var(--r1) - 3.1rem);display:flex;justify-content:center}
+.tcloud svg {height:100%;width:100%;overflow:visible}
+.tlegend {flex:none;display:flex;justify-content:center;gap:.9rem;white-space:nowrap;margin-left:auto;font-size:.75rem;
+    font-weight:600;padding:.3rem 0 .15rem}
+.tlegend span {display:flex;align-items:center;gap:.35rem}
+.tlegend i {width:.65rem;height:.65rem;border-radius:3px;display:inline-block}
+
+/* verdict chart */
+.st-key-verdict {padding:0!important;gap:0!important}
+
+/* prediction: a small gauge of P(AI) */
+.st-key-pred {padding:.7rem .9rem!important}
+.pred {display:flex;align-items:center;gap:1rem;height:calc(var(--r1) - 3.6rem)}
+.pred svg {height:100%;max-width:48%;flex:none}
+.pred .gnum {font:800 22px 'Source Sans Pro',sans-serif;fill:var(--ink)}
+.pred .glab {font:600 8.5px 'Source Sans Pro',sans-serif;fill:var(--muted)}
+.pside {display:flex;flex-direction:column;gap:.3rem;flex:1;min-width:0}
+.ppill {align-self:flex-start;color:white;font-weight:800;font-size:.8rem;padding:.15rem .7rem;border-radius:999px;
+    letter-spacing:.02em;white-space:nowrap}
+.prow {display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--ink)}
+.prow i {width:.65rem;height:.65rem;border-radius:3px}
+.prow b {margin-left:auto}
+.ptop {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ptop .truth {margin-left:0}

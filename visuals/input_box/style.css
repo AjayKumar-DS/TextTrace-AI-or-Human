@@ -1,0 +1,24 @@
+/* The input box and its buttons */
+.st-key-editor {padding:.7rem .9rem!important;gap:.5rem!important;box-sizing:border-box}
+.ehead {display:flex;align-items:center;gap:.8rem;line-height:1.3;padding:.05rem 0 .1rem}
+.ewarn {font-size:.78rem;color:#b0453a}
+.st-key-editor [data-testid="stTextAreaRootElement"] {border:1px solid var(--line)!important;border-radius:8px;overflow:hidden}
+.st-key-editor [data-testid="stTextAreaRootElement"]:focus-within {border-color:var(--accent)!important;
+    box-shadow:0 0 0 2px #3d465122}
+.st-key-editor [data-baseweb="textarea"], .st-key-editor [data-baseweb="textarea"] > div,
+.st-key-editor textarea {border:0!important;background:#FAFBFC!important;box-shadow:none!important;outline:none!important}
+.st-key-editor textarea {color:var(--ink)!important;font-size:.88rem;line-height:1.45;padding:.5rem .65rem!important;
+    height:calc(var(--r2) - 6.5rem)!important;min-height:0!important}
+.st-key-editor div:has(> [data-testid="stTextArea"]) {flex:1 1 auto;min-height:0}
+.st-key-editor_buttons {gap:.4rem;align-items:center}
+.st-key-editor_buttons button {min-height:0!important;padding:.22rem .8rem!important;font-size:.82rem;
+    font-weight:600;border-radius:7px!important;box-shadow:none!important}
+.st-key-editor_buttons button p {font-size:.82rem!important}
+.st-key-scan button, .st-key-new button {background:var(--accent)!important;color:white!important;
+    border:1px solid var(--accent)!important}
+.st-key-scan button:hover, .st-key-new button:hover {background:var(--accent-d)!important;border-color:var(--accent-d)!important}
+.st-key-random button, .st-key-edit button {background:var(--page)!important;color:var(--ink)!important;
+    border:1px solid #CDD2D8!important}
+.st-key-random button:hover, .st-key-edit button:hover {background:#F3F4F6!important;border-color:var(--accent)!important}
+.st-key-editor button:focus-visible {outline:2px solid var(--accent-d)!important;outline-offset:2px}
+.wcount {margin-left:auto;font-size:.75rem;color:var(--muted);white-space:nowrap}

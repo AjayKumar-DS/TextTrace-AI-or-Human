@@ -1,0 +1,6 @@
+/* Question 3: the model panel, its logos and the legend under the charts */
+.st-key-q3 {padding:.7rem .9rem .6rem!important;gap:.2rem!important}
+.logo {display:inline-block;vertical-align:middle;object-fit:contain}
+.q3legend {display:flex;flex-wrap:wrap;justify-content:center;gap:.2rem .8rem;font-size:.74rem;font-weight:700}
+.q3legend span {display:inline-flex;align-items:center;gap:.25rem}
+.q3legend b {color:var(--muted);font-weight:600}
