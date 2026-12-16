@@ -82,10 +82,18 @@ body.wdragging iframe {pointer-events:none}
 /* Streamlit pulls each text block up with a negative margin: not inside the windows */
 .st-key-canvas :is(.st-key-tug, .st-key-q3hex, .st-key-q3stream) [data-testid="stMarkdownContainer"] {
     margin-bottom:0!important}
-/* the word cloud fills the window */
+/* the word cloud or the bars fill the window; the switch between them sits top left, level with the legend */
 .st-key-canvas .st-key-tug > [data-testid="stElementContainer"] {flex:1 1 0!important;min-height:0!important}
 .st-key-canvas .st-key-tug [data-testid="stMarkdown"], .st-key-canvas .st-key-tug [data-testid="stMarkdown"] > div,
 .st-key-canvas .st-key-tug [data-testid="stMarkdownContainer"] {height:100%!important}
+.st-key-canvas .st-key-tug {position:relative}
+.st-key-canvas .st-key-tug > .st-key-tug_switch {position:absolute!important;top:.5rem;left:.8rem;z-index:2;
+    flex:none!important;width:auto!important;height:auto!important}
+.st-key-tug_switch button {min-height:0!important;padding:.1rem .55rem!important}
+.st-key-tug_switch button p {font-size:.72rem!important;font-weight:600}
+.st-key-canvas .tug .hhead {min-height:1.6rem}
+[data-max="1"] .tside .w i {height:1.1rem}
+[data-max="1"] .tbars {font-size:1.05rem;--grow:1.35}
 .st-key-canvas .tcloud {height:auto;flex:1 1 0;min-height:0}
 .st-key-canvas .hempty {height:auto!important;min-height:8rem}
 .st-key-drag_js {position:absolute!important;width:0;height:0;overflow:hidden}

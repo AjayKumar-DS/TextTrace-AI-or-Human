@@ -25,6 +25,20 @@
 .tlegend span {display:flex;align-items:center;gap:.35rem}
 .tlegend i {width:.65rem;height:.65rem;border-radius:3px;display:inline-block}
 
+/* word tug-of-war bars: two halves pulling away from a centre line; the rows share the height of the window */
+.tbars {flex:1 1 0;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;font-size:.8rem;
+    color:var(--ink)}
+.tside {display:flex;flex-direction:column;min-width:0;padding:0 .4rem}
+.tside.human {align-items:flex-end;border-right:2px solid #DDD3C2}
+.tside > b {flex:none;font-weight:700;padding-bottom:.2rem}
+.tside .w, .tside .pad {flex:1 1 0;min-height:1.15rem;max-height:5rem;width:100%}
+.tside .w {display:flex;align-items:center;gap:.4rem;cursor:default;transition:opacity .15s}
+.tside.human .w {flex-direction:row-reverse}
+.tside .w i {flex:none;height:.7rem;border-radius:999px;width:calc((100% - var(--label, 6rem) * var(--grow, 1)) * var(--len));min-width:.35rem}
+.tside .w span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbars:has(.w:hover) .w:not(:hover) {opacity:.25}
+.tnote {flex:none;font-size:.7rem;color:var(--muted);padding-top:.35rem}
+
 /* verdict chart */
 .st-key-verdict {padding:0!important;gap:0!important}
 

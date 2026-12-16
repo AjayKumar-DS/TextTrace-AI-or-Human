@@ -13,6 +13,7 @@ import streamlit as st
 from visuals.detector_accuracy import panels as accuracy
 from visuals.q1_ai_or_human import panels as q1
 from visuals.q1_ai_or_human.colours import AI_C, HUMAN_C
+from visuals.q1_ai_or_human.word_bars import tug_bars_html
 from visuals.q1_ai_or_human.word_cloud import tug_cloud
 from visuals.q2_writing_task import panels as q2
 from visuals.q2_writing_task.colours import RULER, RULER_C
@@ -25,26 +26,45 @@ MODEL = ("<b>Model:</b> TF-IDF (word 1–2-grams + character 3–5-grams, 400k f
          "trained on the 192,710 training texts (clean version). Texts are read in 150-word parts.")
 
 
-def render_cloud(scan, truth=None):
-    """The word tug-of-war, laid out for a window (about 3:2) instead of the old wide strip."""
+TUG_STYLES = ["Word cloud", "Tug-of-war"]
+
+
+def tug_style_switch():
+    """The cloud / bars switch. Streamlit forgets a widget that is not drawn, so the choice is also kept in
+    "tug_style": it survives closing the window and scanning a new text."""
+    st.session_state.setdefault("tug_switch", st.session_state.get("tug_style", TUG_STYLES[0]))
+    style = st.segmented_control("Show the words as", TUG_STYLES, key="tug_switch", required=True,
+                                 label_visibility="collapsed")
+    st.session_state["tug_style"] = style
+    return style
+
+
+def render_tug(scan, truth=None):
+    """The strongest words, as a word cloud or as bars pulling left (human) and right (AI)."""
     with st.container(key="tug"):
-        svg = tug_cloud(scan.totals, scan.uses, per_side=16, width=520, height=340) if scan else None
-        legend = (f'<div class="tlegend"><span style="color:{HUMAN_C}"><i style="background:{HUMAN_C}"></i>human'
-                  f'</span><span style="color:{AI_C}"><i style="background:{AI_C}"></i>AI</span></div>' if svg else "")
-        body = (f'<div class="tcloud">{svg}</div>' if svg
-                else '<div class="hempty">Scan a text to see its strongest words.</div>')
+        if not (scan and any(scan.totals.values())):
+            st.markdown('<div class="tug"><div class="hempty">Scan a text to see its strongest words.</div></div>',
+                        unsafe_allow_html=True)
+            return
+        if tug_style_switch() == "Tug-of-war":
+            legend, body = "", tug_bars_html(scan.totals, scan.uses)
+        else:
+            legend = (f'<div class="tlegend"><span style="color:{HUMAN_C}"><i style="background:{HUMAN_C}"></i>human'
+                      f'</span><span style="color:{AI_C}"><i style="background:{AI_C}"></i>AI</span></div>')
+            # laid out for a window (about 3:2) instead of the old wide strip
+            body = f'<div class="tcloud">{tug_cloud(scan.totals, scan.uses, per_side=16, width=520, height=340)}</div>'
         st.markdown(f'<div class="tug"><div class="hhead"><b>Word tug-of-war</b>{legend}</div>{body}</div>',
                     unsafe_allow_html=True)
 
 
 # name: (title, icon, draw function taking (scan, truth), how it is made, what to try)
 VIEWS = {
-    "tug": ("Word tug-of-war", ":material/cloud:", render_cloud,
-            "The words that push this text most toward <b>human</b> (blue) or <b>AI</b> (orange); size = push. "
+    "tug": ("Word tug-of-war", ":material/cloud:", render_tug,
+            "The words that push this text most toward <b>human</b> (blue) or <b>AI</b> (orange); word size or bar length = push. "
             "Every TF-IDF feature in the text pulls the 5-class model by <i>weight × value</i> on log(P(AI) / "
             "P(human)); a feature's pull is split over the words it comes from, and the model's starting bias is "
-            "spread over all words, so the pushes add up to the final verdict. Top 16 words per side.",
-            "Hover a word: a card shows its push and how often it is used, and every place it appears is outlined in "
+            "spread over all words, so the pushes add up to the final verdict. The cloud shows the top 16 words per side, the bars the top 8.",
+            "Switch between <b>Word cloud</b> and <b>Tug-of-war</b> (bars) at the top. Hover a word: a card shows its push and how often it is used, and every place it appears is outlined in "
             "the text on the left."),
     "verdict": ("Verdict while reading", ":material/show_chart:", lambda scan, truth: q1.render_verdict_stream(scan),
                 "P(human) and P(AI) after every word: the 5-class model is run again on words 1…i of the text. "

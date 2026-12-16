@@ -14,7 +14,7 @@
     if (box) box.classList.remove('reading');
     words().forEach(w => w.classList.remove('ahead', 'here', 'match'));
   }
-  // word cloud -> text: hovering a cloud word outlines every place it is used and fades the rest
+  // word cloud / tug-of-war bars -> text: hovering a word outlines every place it is used and fades the rest
   const norm = s => s.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
   function showWord(key) {
     const box = doc.querySelector('.heat-text');
@@ -26,8 +26,9 @@
     if (first) box.scrollTop = first.offsetTop - box.offsetTop - box.clientHeight / 2;
   }
   if (doc.__cloudOff) doc.__cloudOff();
-  const over = e => { const g = e.target.closest && e.target.closest('.tsvg .w'); if (g) showWord(g.dataset.word); };
-  const out = e => { if (e.target.closest && e.target.closest('.tsvg .w')) clear(); };
+  const WORD = '.tsvg .w, .tbars .w';
+  const over = e => { const g = e.target.closest && e.target.closest(WORD); if (g) showWord(g.dataset.word); };
+  const out = e => { if (e.target.closest && e.target.closest(WORD)) clear(); };
   doc.addEventListener('mouseover', over);
   doc.addEventListener('mouseout', out);
   doc.__cloudOff = () => { doc.removeEventListener('mouseover', over); doc.removeEventListener('mouseout', out); };

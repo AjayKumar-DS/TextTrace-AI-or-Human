@@ -21,7 +21,7 @@ The `visuals/` folders (each question has the same files: `colours.py`, `*_chart
 
 | Folder                | Shows                                                                 |
 | --------------------- | --------------------------------------------------------------------- |
-| `q1_ai_or_human/`     | Question 1: prediction gauge, word tug-of-war cloud, verdict chart, text coloured word by word |
+| `q1_ai_or_human/`     | Question 1: prediction gauge, word tug-of-war (cloud or bars), verdict chart, text coloured word by word |
 | `q2_writing_task/`    | Question 2: the ruler of AI involvement                               |
 | `q3_which_model/`     | Question 3: hexagon path, model stream, logos and legend              |
 | `detector_accuracy/`  | How often the detector is right (confusion matrix)                    |
