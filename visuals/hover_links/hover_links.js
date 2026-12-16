@@ -44,6 +44,6 @@
     bind('.st-key-verdict .js-plotly-plot', p => Math.round(p.x));
     bind('.st-key-space .js-plotly-plot', p => (typeof p.customdata === 'number' ? p.customdata : null));
     // hexagon dots carry their word number in customdata; the stream's x axis is the word number
-    bind('.st-key-q3 .js-plotly-plot', p => (typeof p.customdata === 'number' ? p.customdata : Math.round(p.x)));
+    bind('[class*="st-key-q3"] .js-plotly-plot', p => (typeof p.customdata === 'number' ? p.customdata : Math.round(p.x)));
   }, 500);
 })();

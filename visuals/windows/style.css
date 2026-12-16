@@ -1,0 +1,118 @@
+/* Experiment: input on the left quarter, a canvas of draggable windows on the right */
+
+/* left quarter: prediction and answers on top, the text box takes the rest of the height */
+.st-key-left {gap:.6rem!important}
+.st-key-answers {padding:.1rem .9rem .3rem!important}
+.arow {display:flex;align-items:center;gap:.45rem;font-size:.82rem;color:var(--ink);padding:.12rem 0}
+.arow span {color:var(--muted);width:6.6rem;flex:none}
+.arow b {font-weight:800;text-transform:uppercase}
+.arow em {margin-left:auto;font-style:normal;font-weight:700}
+.adot {width:.65rem;height:.65rem;border-radius:3px;display:inline-block}
+.st-key-left .st-key-editor {height:calc(100vh - var(--r1) - 10.6rem)!important}
+.st-key-left .st-key-editor textarea, .st-key-left .heat-text {height:calc(100vh - var(--r1) - 17.2rem)!important}
+
+/* the toolbar that opens the windows */
+.st-key-win_toolbar {gap:.35rem;flex-wrap:wrap;align-items:center}
+.st-key-win_toolbar button {min-height:0!important;padding:.2rem .7rem!important;border-radius:7px!important;
+    box-shadow:none!important}
+.st-key-win_toolbar button p {font-size:.78rem!important;font-weight:600}
+
+/* the canvas: empty space the windows float in (drag.js stretches it to the bottom of the screen) */
+.st-key-canvas {position:relative!important;flex:none!important;height:calc(100vh - 4.6rem)!important;
+    border:1px dashed var(--line);border-radius:10px;overflow:hidden}
+.cempty {position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.9rem;
+    line-height:1.6}
+
+/* one window: title bar on top, the view fills the rest; drag the bar, resize from the bottom-right corner */
+.st-key-canvas [class*="st-key-wnd_"] {position:absolute!important;display:flex!important;flex-direction:column!important;
+    gap:0!important;padding:0!important;background:var(--page);border:1px solid #CDD2D8;border-radius:10px;
+    box-shadow:0 8px 28px #1f29372a;resize:both;overflow:hidden!important;min-width:260px;min-height:180px;
+    box-sizing:border-box}
+.st-key-canvas [class*="st-key-wbar_"] {flex:none!important;cursor:move;user-select:none;align-items:center;gap:.2rem;
+    padding:.25rem .35rem .25rem .8rem!important;background:#ECEEF1;border-bottom:1px solid var(--line)}
+.st-key-canvas [class*="st-key-wbar_"] > [data-testid="stElementContainer"]:first-child {flex:1 1 auto!important;
+    width:auto!important;min-width:0}
+.st-key-canvas [class*="st-key-wbar_"] > [data-testid="stElementContainer"] {width:auto!important}
+.st-key-canvas [class*="st-key-wbar_"] [data-testid="stMarkdownContainer"] {margin-bottom:0!important}
+.wbar {display:flex;align-items:center;gap:.5rem}
+.wtitle {font-size:.8rem;font-weight:700;color:var(--ink)}
+.wtools {margin-left:auto;display:flex;gap:.15rem}
+.wbtn {display:grid;place-items:center;width:1.65rem;height:1.65rem;padding:0;border:0;border-radius:6px;
+    background:transparent;color:var(--ink);cursor:pointer}
+.wbtn:hover {background:#DADDE2}
+.wbtn:focus-visible {outline:2px solid var(--accent-d);outline-offset:1px}
+.wbtn svg {width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;
+    stroke-linejoin:round}
+.wmaxb .i-min, [data-max="1"] .wmaxb .i-max {display:none}
+[data-max="1"] .wmaxb .i-min {display:block}
+[data-info="1"] .winfob {background:var(--ink);color:white}
+.st-key-canvas [class*="st-key-wclose_"] button {min-height:0!important;padding:.05rem .3rem!important;border:0!important;
+    background:transparent!important;box-shadow:none!important}
+.st-key-canvas [class*="st-key-wclose_"] button:hover {background:#DADDE2!important}
+body.wdragging, body.wdragging * {user-select:none!important;cursor:move!important}
+body.wdragging iframe {pointer-events:none}
+
+/* full screen: the window covers the whole canvas (Esc, the button or a double-click on the bar brings it back) */
+.st-key-canvas [class*="st-key-wnd_"][data-max="1"] {left:0!important;top:0!important;width:100%!important;
+    height:100%!important;z-index:9000!important;resize:none;border-radius:10px}
+[data-max="1"] [class*="st-key-wbar_"] {cursor:default}
+
+/* the info box: how the view is made, over the top-right of the window, closed with × */
+.winfo-box {display:none;position:absolute;top:2.5rem;right:.6rem;z-index:20;width:min(22rem, 80%);max-height:70%;overflow-y:auto;
+    padding:.7rem .9rem .6rem;border-radius:9px;background:var(--ink);color:white;font-size:.76rem;line-height:1.45;
+    box-shadow:0 8px 24px #1f293740;cursor:auto;user-select:text}
+[data-info="1"] .winfo-box {display:block}
+.winfo-box b {font-size:.82rem}
+.winfo-box p {margin:.35rem 0 0!important;font-size:.76rem!important;color:#E6E9ED}
+.winfo-box p b {font-size:.76rem}
+.winfo-box .wmodel {color:#B9C0C8;border-top:1px solid #4A525C;padding-top:.35rem}
+.winfo-x {position:absolute;top:.3rem;right:.3rem;width:1.3rem;height:1.3rem;color:white;font-size:1rem}
+.winfo-x:hover {background:#4A525C}
+
+/* the view inside a window stretches to the window instead of its fixed spot on the old page */
+.st-key-canvas [class*="st-key-wnd_"] > [data-testid="stLayoutWrapper"]:has(> :is(.st-key-tug, .st-key-verdict,
+    .st-key-space, .st-key-q3hex, .st-key-q3stream, .st-key-conf)) {flex:1 1 0!important;min-height:0!important;
+    display:flex!important;flex-direction:column!important}
+.st-key-canvas :is(.st-key-tug, .st-key-verdict, .st-key-space, .st-key-q3hex, .st-key-q3stream, .st-key-conf) {
+    height:auto!important;flex:1 1 0!important;min-height:0!important;overflow:hidden;box-sizing:border-box}
+.st-key-q3hex, .st-key-q3stream {padding:.6rem .8rem .5rem!important;gap:.2rem!important}
+.st-key-q3hex [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]),
+.st-key-q3stream [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]) {flex:1 1 0!important;
+    min-height:0!important}
+/* Streamlit pulls each text block up with a negative margin: not inside the windows */
+.st-key-canvas :is(.st-key-tug, .st-key-q3hex, .st-key-q3stream) [data-testid="stMarkdownContainer"] {
+    margin-bottom:0!important}
+/* the word cloud fills the window */
+.st-key-canvas .st-key-tug > [data-testid="stElementContainer"] {flex:1 1 0!important;min-height:0!important}
+.st-key-canvas .st-key-tug [data-testid="stMarkdown"], .st-key-canvas .st-key-tug [data-testid="stMarkdown"] > div,
+.st-key-canvas .st-key-tug [data-testid="stMarkdownContainer"] {height:100%!important}
+.st-key-canvas .tcloud {height:auto;flex:1 1 0;min-height:0}
+.st-key-canvas .hempty {height:auto!important;min-height:8rem}
+.st-key-drag_js {position:absolute!important;width:0;height:0;overflow:hidden}
+/* the title bar's pieces are not positioned, so the info box measures itself against the whole window */
+.st-key-canvas [class*="st-key-wbar_"] > [data-testid="stElementContainer"] {position:static!important}
+/* one screen, no page scroll (the hidden script frames at the end of the page would otherwise add a few px) */
+[data-testid="stMain"] {overflow:hidden!important}
+
+/* the project name, top left (placeholder) */
+.brand {display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center;padding:.1rem .9rem 0}
+.bmark {grid-row:span 2;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:9px;
+    background:var(--ink);color:white;font-weight:800;font-size:.85rem;letter-spacing:.03em}
+.brand b {font-size:1.2rem;font-weight:800;line-height:1.1;color:var(--ink);letter-spacing:-.01em}
+.bsub {font-size:.72rem;color:var(--muted);line-height:1.25}
+
+/* the description: small headings, and in full screen a panel docked on the right instead of over the plot */
+.winfo-box .wh {margin-top:.6rem;font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+    color:#9AA3AD}
+.winfo-box .wh + p {margin-top:.15rem!important}
+.st-key-canvas [class*="st-key-wnd_"][data-max="1"][data-info="1"] {padding-right:min(24rem, 34%)!important}
+[data-max="1"] .winfo-box {top:0;right:0;bottom:0;width:min(24rem, 34%);max-height:none;box-sizing:border-box;
+    padding:1rem 1.2rem;border-radius:0 10px 10px 0;background:white;color:var(--ink);box-shadow:none;
+    border-left:1px solid var(--line);font-size:.84rem;line-height:1.55}
+[data-max="1"] .winfo-box > b {font-size:1.05rem}
+[data-max="1"] .winfo-box p, [data-max="1"] .winfo-box p b {font-size:.84rem!important;color:var(--ink)}
+[data-max="1"] .winfo-box .wh {font-size:.68rem;color:var(--muted);margin-top:1rem}
+[data-max="1"] .winfo-box .wmodel {color:var(--muted);border-top-color:var(--line);margin-top:1rem!important;
+    padding-top:.7rem}
+[data-max="1"] .winfo-x {top:.6rem;right:.6rem;color:var(--ink)}
+[data-max="1"] .winfo-x:hover {background:#ECEEF1}

@@ -5,7 +5,8 @@ from pathlib import Path
 from visuals.shared.colours import ACCENT, ACCENT_D, INK, LINE, MUTED, PAGE
 from visuals.shared.layout import R1, R2, R3
 
-FOLDERS = ["shared", "input_box", "q1_ai_or_human", "q2_writing_task", "q3_which_model", "detector_accuracy"]
+FOLDERS = ["shared", "input_box", "q1_ai_or_human", "q2_writing_task", "q3_which_model", "detector_accuracy",
+           "windows"]
 
 
 def page_css():
