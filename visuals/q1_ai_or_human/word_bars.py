@@ -27,5 +27,4 @@ def tug_bars_html(totals, uses, per_side=8):
         head = "← Human-like" if cls == "human" else "AI-like →"
         return f'<div class="tside {cls}"><b style="color:{color}">{head}</b>{rows}</div>'
 
-    return (f'<div class="tbars" style="--label:{label:.2f}rem">{side(human, "human", "human", HUMAN_C)}{side(ai, "ai", "AI", AI_C)}</div>'
-            '<div class="tnote">Total push of each word across the text. Longer bar = stronger signal.</div>')
+    return f'<div class="tbars" style="--label:{label:.2f}rem">{side(human, "human", "human", HUMAN_C)}{side(ai, "ai", "AI", AI_C)}</div>'

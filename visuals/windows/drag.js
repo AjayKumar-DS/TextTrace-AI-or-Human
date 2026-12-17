@@ -1,10 +1,11 @@
-// Experiment: windows on the canvas. The canvas has six slots, three across and two down; windows fill them in the
-// order they were opened (top left, to the right, then the second row). They stay in that grid until the user drags or
-// resizes one; "Tidy up" brings the grid back, "Open all" puts every view back in its default slot. Drag by the title
-// bar, resize from the bottom-right corner, click to bring to the front, ⤢ (or double-click the title bar) for full
-// screen, ⓘ for how the view is made. Everything is kept in sessionStorage, so a Streamlit rerun moves nothing.
+// Experiment: windows on the canvas. Windows fill the canvas in the order they were opened: two one above the other,
+// three side by side, or two rows (3 + 2 for five windows, 3 + 3 for six), each row split evenly. They stay in that grid until the user
+// drags or resizes one; "Tidy up" brings the grid back, "Open all" puts every view back in its default place. Drag by
+// the title bar, resize from any edge or corner, click to bring to the front, ⤢ (or double-click the title bar) for
+// full screen, ⓘ for how the view is made. Everything is kept in sessionStorage, so a Streamlit rerun moves nothing.
 (function () {
   const OPEN_NOW = typeof OPEN === 'undefined' ? null : OPEN;  // the open views, from Python, in the order opened
+  const RESET_NOW = typeof RESET !== 'undefined' && RESET;  // the verdict changed which views are shown: lay out afresh
   const doc = window.parent.document, store = window.parent.sessionStorage, KEY = 'texttrace-windows';
   const COLS = 3, ROWS = 2, GAP = 6;
   const load = () => Object.assign({ pos: {}, auto: true, max: null, info: [] }, JSON.parse(store.getItem(KEY) || '{}'));
@@ -22,6 +23,12 @@
 
   function setBox(w, p) {
     Object.assign(w.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' });
+  }
+
+  // a saved place pulled back inside the canvas (it may have been saved when the canvas was bigger)
+  function inside(p) {
+    const c = canvasEl(), w = Math.min(p.w, c.clientWidth), h = Math.min(p.h, c.clientHeight);
+    return { x: Math.min(Math.max(0, p.x), c.clientWidth - w), y: Math.min(Math.max(0, p.y), c.clientHeight - h), w, h };
   }
 
   function remember(w) {
@@ -44,11 +51,19 @@
     s.pos[nameOf(w)] = p;
   }
 
-  // every open window in its slot, in the order they were opened
+  // every open window in the grid, in the order they were opened: two windows one above the other (the charts are
+  // wide), three side by side, more in two rows with the fuller row on top (3 + 2, 3 + 3)
   function tidy() {
-    if (!canvasEl()) return;
-    const s = load();
-    windows().forEach((w, i) => place(w, slot(i), s));
+    const canvas = canvasEl(), ws = windows();
+    if (!canvas || !ws.length) return;
+    const n = ws.length, top = Math.min(3, Math.ceil(n / 2));
+    const rows = n === 2 ? [1, 1] : n <= 3 ? [n] : [top, n - top];
+    const h = (canvas.clientHeight - GAP * (rows.length + 1)) / rows.length, s = load();
+    let i = 0;
+    rows.forEach((cols, r) => {
+      const w = (canvas.clientWidth - GAP * (cols + 1)) / cols;
+      for (let c = 0; c < cols; c++, i++) place(ws[i], { x: GAP + c * (w + GAP), y: GAP + r * (h + GAP), w, h }, s);
+    });
     save(s);
     poke();
   }
@@ -75,7 +90,7 @@
       w.style.left = '';
       ro.observe(w);
     }
-    if (!w.style.left && s.pos[name]) setBox(w, s.pos[name]);
+    if (!w.style.left && s.pos[name]) setBox(w, inside(s.pos[name]));
     w.dataset.max = s.max === name ? '1' : '';
     w.dataset.info = s.info.includes(name) ? '1' : '';
   }
@@ -127,9 +142,19 @@
       if (!OPEN_NOW.length) s.auto = true;  // an empty canvas starts over in the grid
       if (gone.length || !OPEN_NOW.length) save(s);
     }
+    // the canvas changed size (browser window, toolbar wrapping onto a second line): the grid is laid out again, a
+    // layout the user made is scaled to the new size, so no window ends up outside the canvas
+    const canvas = canvasEl(), cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const scaled = s.cw && (s.cw !== cw || s.ch !== ch);
+    if (scaled && !s.auto) {
+      const fx = cw / s.cw, fy = ch / s.ch;
+      Object.values(s.pos).forEach(p => { p.x *= fx; p.w *= fx; p.y *= fy; p.h *= fy; });
+      ws.forEach(w => { w.style.left = ''; });  // setup() puts each window at its scaled place
+    }
+    if (s.cw !== cw || s.ch !== ch) { s.cw = cw; s.ch = ch; save(s); }
     ws.forEach(w => setup(w, s));
     if (s.auto) {
-      if (set !== lastSet || resized) tidy();
+      if (set !== lastSet || resized || scaled) tidy();
     } else {
       const placed = ws.filter(w => s.pos[nameOf(w)]);
       ws.filter(w => !s.pos[nameOf(w)]).forEach(w => { place(w, freeSlot(placed), s); placed.push(w); });
@@ -139,13 +164,54 @@
   }
 
   // everything is listened for on the page, not on each window, because Streamlit swaps the windows' insides
+  // which edges of a window the pointer is on (within EDGE px inside its border); full screen has none
+  const EDGE = 7, MIN_W = 260, MIN_H = 180;
+  const edgesAt = (w, e) => {
+    if (!w || w.dataset.max === '1') return null;
+    const r = w.getBoundingClientRect();
+    const ed = { l: e.clientX - r.left < EDGE, r: r.right - e.clientX < EDGE, t: e.clientY - r.top < EDGE,
+                 b: r.bottom - e.clientY < EDGE };
+    return ed.l || ed.r || ed.t || ed.b ? ed : null;
+  };
+  const cursorFor = ed => !ed ? '' : (ed.l || ed.r) && (ed.t || ed.b) ? ((ed.l && ed.t) || (ed.r && ed.b) ? 'nwse' : 'nesw')
+                                   : ed.l || ed.r ? 'ew' : 'ns';
+  const hover = e => {  // the resize pointer near an edge (not while a button is held)
+    if (e.buttons) return;
+    const w = e.target.closest && e.target.closest(WND), want = cursorFor(edgesAt(w, e));
+    if (doc.body.dataset.wedge !== want) doc.body.dataset.wedge = want;
+  };
+  function resizeFrom(w, ed, e) {
+    e.preventDefault();
+    e.stopPropagation();  // a chart under the edge must not start a zoom
+    const canvas = canvasEl(), sx = e.clientX, sy = e.clientY;
+    const o = { x: w.offsetLeft, y: w.offsetTop, w: w.offsetWidth, h: w.offsetHeight };
+    doc.body.classList.add('wresizing');
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy, p = { ...o };
+      if (ed.r) p.w = Math.min(Math.max(MIN_W, o.w + dx), canvas.clientWidth - o.x);
+      if (ed.b) p.h = Math.min(Math.max(MIN_H, o.h + dy), canvas.clientHeight - o.y);
+      if (ed.l) { p.x = Math.min(Math.max(0, o.x + dx), o.x + o.w - MIN_W); p.w = o.w + o.x - p.x; }
+      if (ed.t) { p.y = Math.min(Math.max(0, o.y + dy), o.y + o.h - MIN_H); p.h = o.h + o.y - p.y; }
+      setBox(w, p);
+    };
+    const stop = () => {
+      doc.removeEventListener('mousemove', move);
+      doc.removeEventListener('mouseup', stop);
+      doc.body.classList.remove('wresizing');
+      doc.body.dataset.wedge = '';
+      if (w.offsetWidth !== o.w || w.offsetHeight !== o.h) { manual(); remember(w); }
+    };
+    doc.addEventListener('mousemove', move);
+    doc.addEventListener('mouseup', stop);
+  }
+
   const down = e => {
     const w = e.target.closest && e.target.closest(WND);
     if (!w) return;
     w.style.zIndex = ++doc.__wz;
     if (w.dataset.max === '1') return;
-    const r = w.getBoundingClientRect();
-    if (r.right - e.clientX < 20 && r.bottom - e.clientY < 20) { w.__resizing = true; return; }  // the resize corner
+    const ed = edgesAt(w, e);
+    if (ed) { resizeFrom(w, ed, e); return; }
     if (!e.target.closest('[class*="st-key-wbar_"]') || e.target.closest('button, .winfo-box')) return;
     e.preventDefault();
     const canvas = canvasEl(), sx = e.clientX, sy = e.clientY, ox = w.offsetLeft, oy = w.offsetTop;
@@ -165,12 +231,6 @@
     doc.addEventListener('mousemove', move);
     doc.addEventListener('mouseup', up);
   };
-  const up = () => windows().forEach(w => {  // the end of a corner drag
-    if (!w.__resizing) return;
-    w.__resizing = false;
-    const p = load().pos[nameOf(w)];
-    if (!p || Math.abs(p.w - w.offsetWidth) > 2 || Math.abs(p.h - w.offsetHeight) > 2) { manual(); remember(w); }
-  });
   const dbl = e => {
     const w = e.target.closest && e.target.closest(WND);
     if (w && e.target.closest('[class*="st-key-wbar_"]') && !e.target.closest('button, .winfo-box')) toggleMax(w);
@@ -202,12 +262,25 @@
   };
 
   if (doc.__winOff) doc.__winOff();
-  const on = [['mousedown', down], ['mouseup', up], ['dblclick', dbl], ['click', click], ['keydown', key]];
-  on.forEach(([ev, f]) => doc.addEventListener(ev, f));
+  // mousedown in the capture phase, so an edge wins over whatever chart lies under it
+  const on = [['mousedown', down, true], ['mousemove', hover, false], ['dblclick', dbl, false],
+              ['click', click, false], ['keydown', key, false]];
+  on.forEach(([ev, f, cap]) => doc.addEventListener(ev, f, cap));
   windows().forEach(w => { w.__name = null; });  // a fresh script sets every window up again
+  // a fresh page (opened or reloaded) and a verdict that changes the shown views both start from the tidy grid
+  const freshPage = !window.parent.__texttraceWindows;
+  window.parent.__texttraceWindows = true;
+  if (RESET_NOW || freshPage) {
+    const s = load();
+    s.pos = {};
+    s.auto = true;
+    s.max = null;
+    save(s);
+  }
   const every = setInterval(tick, 300);
   doc.__winOff = () => {
-    on.forEach(([ev, f]) => doc.removeEventListener(ev, f));
+    on.forEach(([ev, f, cap]) => doc.removeEventListener(ev, f, cap));
+    doc.body.dataset.wedge = '';
     clearInterval(every);
     ro.disconnect();
   };

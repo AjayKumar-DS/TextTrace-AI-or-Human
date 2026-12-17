@@ -63,7 +63,9 @@ def stream_figure(
     sub = ReadingPath(path.detector, order, path.words, P)
     last_x = -1e9
     for i, cls in stable_turning_points(sub)[1:8]:
-        fig.add_vline(x=i + 1, line=dict(color=WARM_INK if soft else CARD, width=1.5 if soft else 2, dash="dot"))
+        # 0-100 only: the strip above 100 holds the labels, the line stays on the chart
+        fig.add_shape(type="line", x0=i + 1, x1=i + 1, y0=0, y1=100,
+                      line=dict(color=CARD, width=2, dash="dot"))  # white on both charts
         if i + 1 - last_x < 0.08 * len(x):  # too close to the previous label: line only, no text
             continue
         last_x = i + 1

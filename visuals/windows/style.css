@@ -8,8 +8,8 @@
 .arow b {font-weight:800;text-transform:uppercase}
 .arow em {margin-left:auto;font-style:normal;font-weight:700}
 .adot {width:.65rem;height:.65rem;border-radius:3px;display:inline-block}
-.st-key-left .st-key-editor {height:calc(100vh - var(--r1) - 10.6rem)!important}
-.st-key-left .st-key-editor textarea, .st-key-left .heat-text {height:calc(100vh - var(--r1) - 17.2rem)!important}
+.st-key-left .st-key-editor {height:calc(100vh - var(--r1) - 9.3rem)!important}
+.st-key-left .st-key-editor textarea, .st-key-left .heat-text {height:calc(100vh - var(--r1) - 15.9rem)!important}
 
 /* the toolbar that opens the windows */
 .st-key-win_toolbar {gap:.35rem;flex-wrap:wrap;align-items:center}
@@ -23,10 +23,10 @@
 .cempty {position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:.9rem;
     line-height:1.6}
 
-/* one window: title bar on top, the view fills the rest; drag the bar, resize from the bottom-right corner */
+/* one window: title bar on top, the view fills the rest; drag the bar, resize from any edge (drag.js) */
 .st-key-canvas [class*="st-key-wnd_"] {position:absolute!important;display:flex!important;flex-direction:column!important;
     gap:0!important;padding:0!important;background:var(--page);border:1px solid #CDD2D8;border-radius:10px;
-    box-shadow:0 8px 28px #1f29372a;resize:both;overflow:hidden!important;min-width:260px;min-height:180px;
+    box-shadow:0 8px 28px #1f29372a;resize:none;overflow:hidden!important;min-width:260px;min-height:180px;
     box-sizing:border-box}
 .st-key-canvas [class*="st-key-wbar_"] {flex:none!important;cursor:move;user-select:none;align-items:center;gap:.2rem;
     padding:.25rem .35rem .25rem .8rem!important;background:#ECEEF1;border-bottom:1px solid var(--line)}
@@ -102,13 +102,6 @@ body.wdragging iframe {pointer-events:none}
 /* one screen, no page scroll (the hidden script frames at the end of the page would otherwise add a few px) */
 [data-testid="stMain"] {overflow:hidden!important}
 
-/* the project name, top left (placeholder) */
-.brand {display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:center;padding:.1rem .9rem 0}
-.bmark {grid-row:span 2;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:9px;
-    background:var(--ink);color:white;font-weight:800;font-size:.85rem;letter-spacing:.03em}
-.brand b {font-size:1.2rem;font-weight:800;line-height:1.1;color:var(--ink);letter-spacing:-.01em}
-.bsub {font-size:.72rem;color:var(--muted);line-height:1.25}
-
 /* the description: small headings, and in full screen a panel docked on the right instead of over the plot */
 .winfo-box .wh {margin-top:.6rem;font-size:.64rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
     color:#9AA3AD}
@@ -138,3 +131,39 @@ body.wdragging iframe {pointer-events:none}
 /* the canvas sits right under the toolbar */
 [data-testid="stVerticalBlock"]:has(> [data-testid="stLayoutWrapper"] > .st-key-canvas),
 [data-testid="stVerticalBlock"]:has(> .st-key-canvas) {gap:.45rem!important}
+
+/* the calculation steps in the description */
+.winfo-box .wcalc {margin:.2rem 0 0;padding-left:1.1rem;font-size:.74rem;color:#E6E9ED}
+.winfo-box .wcalc li {margin:.25rem 0;line-height:1.45}
+.winfo-box .wcalc li::marker {color:#9AA3AD;font-weight:700}
+[data-max="1"] .winfo-box .wcalc {font-size:.82rem;color:var(--ink)}
+[data-max="1"] .winfo-box .wcalc li::marker {color:var(--muted)}
+.winfo-box sub {font-size:.7em}
+
+/* resize from any edge: the pointer shows the direction near an edge (drag.js sets data-wedge on the body) */
+body[data-wedge="ew"], body[data-wedge="ew"] * {cursor:ew-resize!important}
+body[data-wedge="ns"], body[data-wedge="ns"] * {cursor:ns-resize!important}
+body[data-wedge="nwse"], body[data-wedge="nwse"] * {cursor:nwse-resize!important}
+body[data-wedge="nesw"], body[data-wedge="nesw"] * {cursor:nesw-resize!important}
+body.wresizing, body.wresizing * {user-select:none!important}
+body.wresizing iframe {pointer-events:none}
+
+/* the app's title, top left: bold display type, all in ink, pulled up close to the top of the page */
+.apptitle {padding:0 .9rem;margin-top:-1.1rem;font-family:"Bricolage Grotesque","Source Sans Pro",sans-serif;font-optical-sizing:auto;
+    font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--ink);white-space:nowrap;
+    font-size:clamp(1.1rem, calc((23.75vw - 2.2rem) / 10.6), 2rem)}  /* one line: shrinks with the left column */
+
+/* the two stacked area charts: a legend row of fixed height on top, the chart fills the rest (same size side by side) */
+.st-key-canvas .st-key-verdict {padding:.6rem .8rem .5rem!important;gap:.2rem!important}
+.st-key-verdict [data-testid="stElementContainer"]:has([data-testid="stPlotlyChart"]) {flex:1 1 0!important;
+    min-height:0!important}
+.st-key-canvas :is(.st-key-verdict, .st-key-q3stream) [data-testid="stMarkdownContainer"] {margin-bottom:0!important}
+.slegend {height:2.3rem;display:flex;flex-wrap:wrap;align-content:center;justify-content:flex-end;gap:.1rem .8rem;
+    padding-right:18px;font-size:.74rem;font-weight:700;overflow:hidden}
+.slegend span {display:inline-flex;align-items:center;gap:.3rem}
+.slegend i {width:.9rem;height:.55rem;border-radius:2px;display:inline-block}
+.slegend b {color:var(--muted);font-weight:600}
+
+/* the page's scroll area (stMain, tabindex=0) drew a dark 3px focus frame around everything after a key press
+   (removed once before in ecd47f0; the rule was lost when the app was restructured) */
+[data-testid="stMain"]:focus, [data-testid="stMain"]:focus-visible {outline:none!important}

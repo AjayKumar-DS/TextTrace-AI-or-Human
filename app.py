@@ -28,12 +28,12 @@ truth = known_truth(text) if text else None  # the true labels, only for a Rando
 # as windows, drags them by the title bar and resizes them (visuals/windows/)
 left_col, canvas_col = st.columns([1, 3], gap="small")
 with left_col, st.container(key="left"):
-    windows.render_brand()
+    windows.render_title()
     q1.render_prediction(scan, truth)
     windows.render_answers(scan)
     input_box.render(scan)
 with canvas_col:
-    windows.render_toolbar()
+    windows.render_toolbar(scan)
     windows.render_canvas(scan, truth)
 
 hover_links.render()
