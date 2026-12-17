@@ -14,8 +14,8 @@ def render(scan, truth):
     with st.container(key="space"):
         head = '<div class="q3head"><b>Which writing task?</b>'
         if not scan:
-            st.markdown(head + '</div><div class="hempty q3empty">Scan a text to see how much AI was involved: '
-                        "human → polish → rewrite → generate → scratch.</div>", unsafe_allow_html=True)
+            st.markdown(head + '</div><div class="hempty q3empty">Scan a text to see the writing task.</div>',
+                        unsafe_allow_html=True)
             return
         final5 = scan.final5
         task = max(RULER[1:], key=final5.get)  # the best of the four AI tasks

@@ -43,7 +43,7 @@ def render_tug(scan, truth=None):
     """The strongest words, as a word cloud or as bars pulling left (human) and right (AI)."""
     with st.container(key="tug"):
         if not (scan and any(scan.totals.values())):
-            st.markdown('<div class="tug"><div class="hempty">Scan a text to see its strongest words.</div></div>',
+            st.markdown('<div class="tug"><div class="hempty">Scan a text to see its key words.</div></div>',
                         unsafe_allow_html=True)
             return
         if tug_style_switch() == "Tug-of-war":

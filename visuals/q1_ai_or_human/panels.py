@@ -46,7 +46,7 @@ def render_verdict_stream(scan):
     with st.container(key="verdict"):
         if not scan:
             st.markdown('<div class="hhead"><b>How the verdict forms while reading</b></div>'
-                        '<div class="hempty q3empty">Scan a text to see how the AI-or-human verdict forms.</div>',
+                        '<div class="hempty q3empty">Scan a text to see the verdict form.</div>',
                         unsafe_allow_html=True)
             return
         st.plotly_chart(verdict_figure(scan.c5), key="verdict_stream", **PLOT)

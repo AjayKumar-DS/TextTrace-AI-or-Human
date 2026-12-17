@@ -79,10 +79,10 @@ def mark_matrix(fig, col, row, n_rows, n_cols):
         if round(a.x) != col:
             a.opacity = 0.45
     if row is not None:
-        fig.add_shape(type="path", path=_rounded(col - 0.5, col + 0.5, row - 0.49, row + 0.49), layer="above",
+        fig.add_shape(type="path", path=_rounded(col - 0.47, col + 0.47, row - 0.46, row + 0.46, 0.05), layer="above",
                       line=dict(color=INK, width=2.5), fillcolor="rgba(0,0,0,0)")
     if n_cols <= 3:  # in the 4x4 / 6x6 views the cells are too small for the tag
-        fig.add_annotation(x=col + 0.47, y=row - 0.47 if row is not None else -0.47, xanchor="right", yanchor="top",
+        fig.add_annotation(x=col + 0.45, y=row - 0.44 if row is not None else -0.47, xanchor="right", yanchor="top",
                            text="● you", showarrow=False, font=dict(size=9.5, color="white"),
                            bgcolor=INK, borderpad=1.5, opacity=1)
     return fig

@@ -6,7 +6,7 @@
 (function () {
   const OPEN_NOW = typeof OPEN === 'undefined' ? null : OPEN;  // the open views, from Python, in the order opened
   const doc = window.parent.document, store = window.parent.sessionStorage, KEY = 'texttrace-windows';
-  const COLS = 3, ROWS = 2, GAP = 12;
+  const COLS = 3, ROWS = 2, GAP = 6;
   const load = () => Object.assign({ pos: {}, auto: true, max: null, info: [] }, JSON.parse(store.getItem(KEY) || '{}'));
   const save = s => store.setItem(KEY, JSON.stringify(s));
   const nameOf = w => [...w.classList].find(c => c.startsWith('st-key-wnd_')).slice('st-key-wnd_'.length);
@@ -106,9 +106,11 @@
   function fitCanvas() {
     const canvas = canvasEl();
     if (!canvas) return false;
-    const main = doc.querySelector('[data-testid="stMain"]'), scrolled = main ? main.scrollTop : 0;
+    const main = doc.querySelector('[data-testid="stMain"]');
+    if (main && main.scrollTop) main.scrollTop = 0;  // one screen: a click that focuses a button must not scroll it
+    const scrolled = 0;
     const top = canvas.getBoundingClientRect().top + scrolled;  // from the top of the page, not of the screen
-    const h = Math.max(300, window.parent.innerHeight - top - 32);
+    const h = Math.max(300, window.parent.innerHeight - top - 12);
     if (canvas.style.height === h + 'px') return false;
     canvas.style.setProperty('height', h + 'px', 'important');
     return true;

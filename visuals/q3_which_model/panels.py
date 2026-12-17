@@ -32,7 +32,7 @@ def render_hexagon(scan, truth):
     """The answer header and the hexagon path."""
     with st.container(key="q3hex"):
         if not scan:
-            st.markdown('<div class="hempty">Scan a text to see which AI model it is closest to.</div>',
+            st.markdown('<div class="hempty">Scan a text to see the closest model.</div>',
                         unsafe_allow_html=True)
             return
         model = max(scan.final_q3, key=scan.final_q3.get)
@@ -50,7 +50,7 @@ def render_stream(scan):
     """How the six model shares change while the text is read, with the legend."""
     with st.container(key="q3stream"):
         if not scan:
-            st.markdown('<div class="hempty">Scan a text to see the model shares while reading.</div>',
+            st.markdown('<div class="hempty">Scan a text to see the model shares.</div>',
                         unsafe_allow_html=True)
             return
         st.plotly_chart(model_stream_figure(scan.q3), key="q3_stream", **PLOT)

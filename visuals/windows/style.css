@@ -95,7 +95,7 @@ body.wdragging iframe {pointer-events:none}
 [data-max="1"] .tside .w i {height:1.1rem}
 [data-max="1"] .tbars {font-size:1.05rem;--grow:1.35}
 .st-key-canvas .tcloud {height:auto;flex:1 1 0;min-height:0}
-.st-key-canvas .hempty {height:auto!important;min-height:8rem}
+
 .st-key-drag_js {position:absolute!important;width:0;height:0;overflow:hidden}
 /* the title bar's pieces are not positioned, so the info box measures itself against the whole window */
 .st-key-canvas [class*="st-key-wbar_"] > [data-testid="stElementContainer"] {position:static!important}
@@ -124,3 +124,17 @@ body.wdragging iframe {pointer-events:none}
     padding-top:.7rem}
 [data-max="1"] .winfo-x {top:.6rem;right:.6rem;color:var(--ink)}
 [data-max="1"] .winfo-x:hover {background:#ECEEF1}
+
+/* before a scan: the dashed box fills the whole window, with no heading (the title bar already names the view) */
+.st-key-canvas [data-testid="stElementContainer"]:has(.hempty) {flex:1 1 0!important;min-height:0!important;
+    width:100%!important}
+.st-key-canvas [data-testid="stElementContainer"]:has(.hempty) :is([data-testid="stMarkdown"],
+    [data-testid="stMarkdown"] > div) {height:100%!important}
+.st-key-canvas [data-testid="stMarkdownContainer"]:has(.hempty), .st-key-canvas .tug:has(> .hempty) {
+    height:100%!important;display:flex!important;flex-direction:column!important}
+.st-key-canvas :is(.hhead, .q3head):has(+ .hempty) {display:none!important}
+.st-key-canvas .hempty {flex:1 1 0!important;height:auto!important;min-height:0!important;margin:0!important;
+    text-align:center;padding:0 1rem}
+/* the canvas sits right under the toolbar */
+[data-testid="stVerticalBlock"]:has(> [data-testid="stLayoutWrapper"] > .st-key-canvas),
+[data-testid="stVerticalBlock"]:has(> .st-key-canvas) {gap:.45rem!important}
