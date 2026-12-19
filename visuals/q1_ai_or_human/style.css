@@ -1,0 +1,68 @@
+/* the prediction: gauge and verdict */
+.pred {display:flex;align-items:center;gap:1rem;padding:1rem 1rem .85rem}
+.pred svg {flex:none;width:45%}
+.gnum {font:800 22px 'Source Sans',sans-serif;fill:var(--ink)}
+.glab {font:600 10px 'Source Sans',sans-serif;fill:var(--muted)}
+.pside {flex:1;display:flex;flex-direction:column;gap:.3rem}
+.ptop {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ppill {color:white;font-weight:800;font-size:.8rem;padding:.15rem .7rem;border-radius:999px;letter-spacing:.02em}
+.truth {font-size:.78rem;padding:.12rem .55rem;border-radius:6px}
+.truth.ok {background:#e3f4ec;color:#1f7a5a} .truth.bad {background:#fdeceb;color:#b0453a}
+.prow {display:flex;align-items:center;gap:.45rem;font-size:.88rem;color:var(--ink)}
+.prow.muted {color:var(--muted)}
+.prow i {width:.65rem;height:.65rem;border-radius:3px}
+.prow b {margin-left:auto}
+
+/* the coloured text */
+.texthead {display:flex;align-items:center;justify-content:space-between;gap:.5rem;height:1.8rem;font-size:.9rem;
+    font-weight:600;white-space:nowrap}
+.texthead b {font-size:1.25rem;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.texthead em {padding:.12rem .7rem;border-radius:999px;font-style:normal;color:var(--muted);background:var(--page)}
+.textscale {display:flex;align-items:center;gap:.65rem;padding:.35rem 0 .2rem;font-size:.95rem;font-weight:700}
+.textscale i {flex:1;height:.7rem;border-radius:999px}
+/* the last line fades out, so no line looks cut in half */
+.heat-text {position:relative;height:100%;overflow-y:auto;box-sizing:border-box;padding:.2rem .4rem 1.2rem 0;
+    font-size:clamp(.84rem, 1.6vh, 1.1rem);mask-image:linear-gradient(#000 calc(100% - 1.4rem), transparent);
+    line-height:1.75;color:var(--ink);user-select:none;cursor:pointer}
+.heat-text span {border-radius:.28rem;padding:.05rem .15rem;transition:opacity .12s}
+.heat-text .br {color:#A9B1BA;font-weight:400}
+.heat-text .unread {color:#6B737C}
+/* set by hover_links.js */
+.heat-text .faded {opacity:.22}
+.heat-text .marked {outline:2px solid var(--ink);outline-offset:1px}
+
+/* the switch between cloud and bars */
+.st-key-view_words {position:relative}
+.st-key-view_words > .st-key-word_switch {position:absolute!important;top:.5rem;left:1rem;z-index:2;width:auto!important}
+
+/* the word cloud; hover_links.js sets .on and .pointed */
+.tlegend {height:1.6rem;margin-bottom:.45rem;display:flex;align-items:center;justify-content:flex-end;gap:.9rem;
+    font-size:.8rem;font-weight:600}
+.tlegend span {display:flex;align-items:center;gap:.35rem}
+.tlegend i {width:.65rem;height:.65rem;border-radius:3px;background:currentColor}
+.tsvg {display:block;width:100%;height:calc(100% - 2.05rem)}
+.tsvg .w text {font-family:CloudFace,'DejaVu Sans',Verdana,sans-serif;font-weight:700;cursor:default;
+    transition:opacity .15s}
+.tsvg.pointed .w:not(.on) text {opacity:.18}
+.tsvg .card {display:none;pointer-events:none}
+.tsvg .card text {font-family:'Source Sans',sans-serif;fill:white}
+.tsvg .box {fill:var(--ink);opacity:.94}
+.tsvg .c1 {font-size:18px;font-weight:700} .tsvg .c2 {font-size:15.5px;font-weight:600}
+.tsvg .c3 {font-size:15.5px;opacity:.85}
+
+/* the bars: human on the left, AI on the right */
+.tbars {height:100%;box-sizing:border-box;padding-top:2.7rem;overflow-y:auto;display:grid;
+    grid-template-columns:1fr 1fr;font-size:.8rem;color:var(--ink)}
+.tside {display:flex;flex-direction:column;min-width:0;padding:0 .4rem}
+.tside.human {align-items:flex-end;border-right:2px solid var(--line)}
+.tside > b {padding-bottom:.2rem}
+.tside .w, .tside .pad {flex:1 1 0;min-height:1.15rem;max-height:5rem;width:100%}
+.tside .w {display:flex;align-items:center;gap:.4rem;cursor:default;transition:opacity .15s}
+.tside.human .w {flex-direction:row-reverse}
+/* bar length = strength x the space beside the longest word */
+.tside .w i {flex:none;height:.7rem;border-radius:999px;min-width:.35rem;
+    width:calc((100% - var(--label) * var(--grow, 1)) * var(--len))}
+.tside .w span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbars.pointed .w:not(.on) {opacity:.25}
+[data-full="true"] .tbars {font-size:1.05rem;--grow:1.35}
+[data-full="true"] .tside .w i {height:1.1rem}

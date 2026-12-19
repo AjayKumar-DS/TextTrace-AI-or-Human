@@ -1,0 +1,23 @@
+/* the marks on the charts (.js-plotly-plot in front, or plotly's own style wins) */
+.js-plotly-plot .pointers {position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.js-plotly-plot .pointers div {position:absolute;box-sizing:border-box}
+.js-plotly-plot .pointers .line {background:var(--ink);box-shadow:0 0 0 1px rgba(255,255,255,.75)}
+.js-plotly-plot .pointers .veil {background:var(--page);opacity:.78}
+.js-plotly-plot .pointers .dot {border-radius:50%;background:var(--ink)}
+.js-plotly-plot .pointers .ring {border:2.5px solid var(--ink);border-radius:50%;
+    box-shadow:0 0 0 1.5px white, inset 0 0 0 1px white}
+.js-plotly-plot .pointers .column {border:2px solid var(--ink);border-radius:6px}
+.js-plotly-plot .pointers b {position:absolute;padding:.05rem .45rem;border-radius:5px;background:var(--ink);color:white;
+    font-size:.74rem;font-weight:600;white-space:nowrap;font-family:'Source Sans',sans-serif}
+
+/* the rectangle while dragging, and the button that clears the selection */
+.brush {position:fixed;z-index:9999;pointer-events:none;border:1.5px dashed var(--ink);background:#3d465118}
+.js-plotly-plot .nsewdrag {cursor:crosshair!important}
+.picked {padding:.12rem .7rem;border:0;border-radius:999px;background:var(--ink);color:white;
+    font:inherit;cursor:pointer}
+.texthead:has(.picked:not([hidden])) em {display:none}
+
+/* keyboard focus; .spoken is only for screen readers */
+:is(.heat-text, .tsvg, .tbars, .js-plotly-plot, .picked):focus-visible {outline:3px solid #1F6FEB;outline-offset:-2px;
+    border-radius:6px}
+.texthead .spoken {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

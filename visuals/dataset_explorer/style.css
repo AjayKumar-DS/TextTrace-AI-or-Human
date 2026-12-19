@@ -1,0 +1,8 @@
+/* the two filters, and the line that says what is chosen */
+.st-key-explore_filters {gap:.4rem!important;flex:none!important;flex-wrap:nowrap!important}
+.st-key-explore_filters > [data-testid="stElementContainer"] {flex:1 1 0!important;min-width:0}
+/* stays light on a computer in dark mode */
+.st-key-explore_filters div:has(> input) {background:var(--card);border-color:#D5D5D5}
+.st-key-explore_filters :is(input, button) {color:var(--ink)}
+.chosen {padding-top:.3rem;font-size:.82rem;color:var(--ink);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis}

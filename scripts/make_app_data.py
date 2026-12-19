@@ -1,0 +1,52 @@
+"""Makes the two small data files of the app. Needs data/raw/ and data/tfidf_features/.
+
+sig_sample.parquet          240 balanced SIG texts for the "Random SIG text" button
+corpus_predictions.parquet  the detector's answers for all 59,039 test texts
+
+Run:  python -m scripts.make_app_data
+"""
+
+import numpy as np
+import pandas as pd
+
+from models.classifier import TextClassifier
+
+RAW = "data/raw/package_all_feature_removed/"
+PER_MODEL_TASK, N_HUMAN, SEED = 12, 60, 42
+BATCH = 4000
+
+meta = pd.read_parquet("data/tfidf_features/meta_tfidf.parquet").astype(object)
+texts = pd.concat(pd.read_parquet(RAW + f, columns=["id", "text"]).astype({"id": object})
+                  for f in ["train_B_feature_cleaned.parquet", "extra_testset_SIG_feature_cleaned.parquet"])
+
+# 1. SIG sample: 5 models x 3 tasks x 12 texts, and 60 human texts
+sig = meta[meta["part"] == "SIG"]
+ai = sig[sig["label"] != "human"].groupby(["model", "task5"]).sample(PER_MODEL_TASK, random_state=SEED)
+human = sig[sig["label"] == "human"].sample(N_HUMAN, random_state=SEED)
+sample = (pd.concat([ai, human])[["id", "is_ai", "task5", "model"]]
+          .rename(columns={"is_ai": "label", "task5": "task"}).merge(texts, on="id"))
+sample["model"] = sample["model"].where(sample["label"] != "human", None)
+sample = sample.sample(frac=1, random_state=SEED)  # shuffle
+sample.to_parquet("data/app_inputs/sig_sample.parquet", index=False)
+
+# 2. the detector's answers on the first 150 words of every test text
+clf = TextClassifier()
+test = meta[meta["part"].isin(["B-test", "SIG"])].reset_index(drop=True).merge(texts, on="id", how="left")
+assert test["text"].notna().all(), "some test texts are missing from data/raw/"
+model = clf.model_5class
+h = list(model.classes_).index("human")
+is_task = np.array([c != "human" for c in model.classes_])
+p_human, pred_task, pred_model = [], [], []
+for start in range(0, len(test), BATCH):
+    X = clf.vectorizer.transform([clf.preprocess(t) for t in test["text"].iloc[start : start + BATCH]])
+    proba = model.predict_proba(X)
+    p_human.append(proba[:, h])
+    pred_task.append(model.classes_[is_task][proba[:, is_task].argmax(axis=1)])  # the best AI task
+    pred_model.append(clf.model_6class.predict(X))
+test["p_ai"] = 1 - np.concatenate(p_human)
+test["pred_task"] = np.concatenate(pred_task)
+test["pred_model"] = np.concatenate(pred_model)
+test["model"] = test["model"].fillna("")
+cols = ["id", "source", "part", "label", "task5", "model", "p_ai", "pred_task", "pred_model"]
+test[cols].rename(columns={"task5": "task"}).to_parquet("data/app_inputs/corpus_predictions.parquet", index=False)
+print(len(sample), "SIG sample texts,", len(test), "test texts")

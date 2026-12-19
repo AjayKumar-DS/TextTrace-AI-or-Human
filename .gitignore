@@ -190,9 +190,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Project-specific
-# Datasets exceed GitHub's 100 MB file limit; keep them local
-data/raw/*.parquet
-data/processed/*.parquet
-
-# Local data (download from Google Drive)
-DATA/
+# Raw datasets exceed GitHub's 100 MB file limit: keep them local (download from Google Drive); only the empty
+# folders are tracked
+data/raw/**
+!data/raw/**/
+!data/raw/**/.gitkeep

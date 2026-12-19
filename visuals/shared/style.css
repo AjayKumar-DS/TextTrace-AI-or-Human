@@ -1,0 +1,42 @@
+/* The page and its small parts. The colours (--page, --ink ...) come from css.py. */
+header, [data-testid="stToolbar"], [data-testid="stDecoration"], footer {display:none!important}
+.stApp, [data-testid="stAppViewContainer"] {background:var(--page)}
+[data-testid="stMainBlockContainer"] {padding:1rem 1.25rem!important;max-width:100%!important}
+/* everything fits on one screen, so the page never scrolls */
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {overflow:clip!important}
+[data-testid="stMain"]:focus-visible {outline:none!important}
+/* remove Streamlit's own space below texts */
+:is(.st-key-left, [class*="st-key-window_"]) [data-testid="stMarkdownContainer"] {margin-bottom:0!important}
+/* the invisible scripts take no space */
+[data-testid="stLayoutWrapper"]:has(> [class*="st-key-js_"]), [class*="st-key-js_"] {
+    position:absolute!important;width:0;height:0;overflow:hidden}
+
+.empty {height:100%;display:grid;place-items:center;text-align:center;padding:0 1rem;color:var(--muted);
+    font-size:.9rem}
+/* the grey hints in empty boxes */
+:is(input, textarea)::placeholder {color:var(--muted)!important}
+/* the switches inside windows */
+[data-testid="stButtonGroup"] > div {gap:0!important;padding:2px;border-radius:9px;background:#EBEFF5}
+[data-testid="stButtonGroup"] button {min-height:0!important;padding:.16rem .65rem!important;border:0!important;
+    border-radius:7px!important;background:transparent!important;color:var(--muted)!important}
+[data-testid="stButtonGroup"] button:is([aria-checked="true"], [kind$="Active"]) {background:var(--card)!important;
+    color:var(--ink)!important;box-shadow:0 1px 3px #17203326}
+[data-testid="stButtonGroup"] button p {font-size:.8rem!important;font-weight:600}
+
+/* all cards: the two on the left and the windows */
+:is(.st-key-result, .st-key-editor, [class*="st-key-window_"]) {box-sizing:border-box;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #1720330a, 0 4px 14px #1720330d}
+
+.logo {width:.95rem;height:.95rem;object-fit:contain}
+
+.answer {display:flex;align-items:center;gap:.35rem;font-weight:800;font-size:1.05rem;text-transform:uppercase}
+.answer i {font-style:normal;font-size:.8rem;padding:.05rem .4rem;border-radius:5px}
+.answer .logo {width:1.2rem;height:1.2rem}
+
+/* always two lines high, so both area charts have the same size */
+.legend {height:2.3rem;display:flex;flex-wrap:wrap;align-content:center;justify-content:flex-end;gap:.1rem .8rem;
+    padding-right:18px;font-size:.8rem;font-weight:700;overflow:hidden}
+@media (max-width: 1400px) {.legend {height:3.4rem;font-size:.75rem;padding-right:0;column-gap:.5rem}}
+.legend span {display:flex;align-items:center;gap:.3rem}
+.legend i {width:.9rem;height:.55rem;border-radius:2px}
+.legend b {color:var(--muted);font-weight:600}
