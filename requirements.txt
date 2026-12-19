@@ -6,6 +6,5 @@ joblib
 plotly
 streamlit
 wordcloud
-matplotlib
 pillow
 fonttools

@@ -1,0 +1,20 @@
+/* the title; it shrinks with the column, so it stays on one line */
+.apptitle {height:2.5rem;display:flex;align-items:center;padding:0 .1rem;
+    font-family:"Bricolage Grotesque","Source Sans",sans-serif;font-weight:800;line-height:1;letter-spacing:-.035em;color:var(--ink);white-space:nowrap;
+    font-size:clamp(1.1rem, calc((23.75vw - 2.2rem) / 10.6), 2rem)}
+
+/* the left column: the text card takes the rest of the height */
+.st-key-left {gap:12px!important;height:calc(100vh - 3rem);flex:none!important}
+.st-key-left > [data-testid="stLayoutWrapper"]:has(> .st-key-editor) {flex:1 1 0;min-height:0}
+.st-key-result {gap:0!important}
+
+/* one row per answer: question, answer, a bar for its share, the share */
+.answers {margin:0 1rem;padding:.65rem 0 .8rem;border-top:1px solid var(--line);font-size:.86rem;color:var(--ink)}
+.answers div {display:grid;grid-template-columns:5.6rem auto minmax(1rem, 1fr) 2.1rem;align-items:center;gap:.5rem;
+    padding:.14rem 0}
+.answers span {color:var(--muted);white-space:nowrap}
+.answers b {display:flex;align-items:center;gap:.4rem;min-width:6.2rem;font-weight:800;text-transform:uppercase}
+.answers i, .answers .logo {flex:none;width:.95rem;height:.95rem;border-radius:4px}
+.answers u {height:.4rem;border-radius:999px;background:var(--line);overflow:hidden}
+.answers s {display:block;height:100%;border-radius:999px}
+.answers em {font-style:normal;font-weight:700;text-align:right}

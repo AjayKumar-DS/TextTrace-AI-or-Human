@@ -1,68 +1,89 @@
-"""How often the detector is right on the 59,039 held-out test texts, for the confusion matrix.
+"""How often the detector is right on the 59,039 test texts, or on a part of them."""
 
-Rows are the true answer, columns the detector's answer:
-- "AI or human": every test text, called AI when its AI score is at least 0.5.
-- "Writing task" / "Which model": AI test texts only, as in the evaluation (these questions are only asked for AI).
-"""
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+import streamlit as st
 
-VIEWS = ["AI or human", "Writing task", "Which model"]
+AI_OR_HUMAN, TASK, MODEL = VIEWS = ["AI or human", "Writing task", "Which model"]
 LABELS = ["human", "ai_modified", "ai_generated"]
-LABEL_NAME = {"human": "Human", "ai_modified": "AI-modified", "ai_generated": "AI-generated"}
 TASKS = ["scratch", "generate", "polish", "rewrite"]
 MODELS = ["gpt_4o", "claude", "gemini", "qwen", "llama", "deepseek"]
 TASK_LABEL = {"polish": "ai_modified", "rewrite": "ai_modified", "generate": "ai_generated", "scratch": "ai_generated"}
+PLACES = {"aita_nta": "Reddit", "aita_yta": "Reddit", "oeq": "Questions", "mirage_dig": "DIG", "mirage_sig": "SIG"}
+SOURCES = ["ICLR", "NeurIPS", "Reddit", "Questions", "DIG", "SIG"]
 
 
-def load_test_predictions(path="data/app_inputs/corpus_predictions.parquet"):
-    """The detector's answers for every held-out test text (built by scripts/make_app_data.py)."""
-    d = pd.read_parquet(path)
-    d["model"] = d["model"].fillna("")
+@dataclass(frozen=True)
+class Subset:
+    """The texts chosen in the dataset explorer. Empty = all."""
+    source: str = ""
+    writer: str = ""  # "human" or an AI model
+    picked: tuple = ()  # like "DIG" or "ICLR 2017"
+
+
+@st.cache_data(show_spinner=False)
+def _test_texts():
+    """All test texts with source, year and writer."""
+    d = pd.read_parquet("data/app_inputs/corpus_predictions.parquet")
+    # only conference reviews have a year, and it is in their id: ICLR2017-...
+    conference = d["id"].str.extract(r"^(ICLR|NeurIPS)(\d{4})-")
+    d["year"] = conference[1]
+    d["source"] = conference[0].fillna(d["source"].map(PLACES))
+    d["writer"] = d["model"].where(d["label"] != "human", "human")
     return d
 
 
-def is_correct(view, r, c):
-    """AI or human: row 0 (human) is right in column 0, the AI rows in column 1. Otherwise: the diagonal."""
-    return (r == 0) == (c == 0) if view == VIEWS[0] else r == c
+def _question(view, subset):
+    """The chosen texts, their true answers, the detector's answers, and which are right."""
+    d = _test_texts()
+    # writing task and model only make sense for AI texts
+    keep = pd.Series(True, d.index) if view == AI_OR_HUMAN else d["label"] != "human"
+    if subset.source:
+        keep &= d["source"] == subset.source
+    if subset.writer:
+        keep &= d["writer"] == subset.writer
+    if subset.picked:
+        keep &= d["source"].isin(subset.picked) | (d["source"] + " " + d["year"].fillna("")).isin(subset.picked)
+    d = d[keep]
+    if view == AI_OR_HUMAN:
+        called = pd.Series(np.where(d["p_ai"] >= 0.5, "AI", "human"), d.index)
+        return d, d["label"], called, (d["label"] == "human") == (called == "human")
+    key = "task" if view == TASK else "model"
+    return d, d[key], d[f"pred_{key}"], d[key] == d[f"pred_{key}"]
 
 
-def confusion(d, view):
-    """(counts, row classes, column classes, accuracy) for one view."""
-    if view == VIEWS[0]:
-        called_ai = d["p_ai"].to_numpy() >= 0.5
-        counts = np.array([[int(((d["label"] == lab).to_numpy() & (called_ai == ai)).sum()) for ai in (False, True)]
-                           for lab in LABELS])
+@st.cache_data(show_spinner=False)
+def confusion(view, subset=Subset()):
+    """The matrix: texts per cell, which cells are right, and the names (rows = true, columns = detector)."""
+    if view == AI_OR_HUMAN:
         rows, cols = LABELS, ["human", "AI"]
+        correct = np.array([[True, False], [False, True], [False, True]])
     else:
-        ai = d[d["label"] != "human"]
-        truth, pred, classes = (ai["task"], ai["pred_task"], TASKS) if view == VIEWS[1] else (
-            ai["model"], ai["pred_model"], MODELS)
-        counts = pd.crosstab(truth, pred).reindex(index=classes, columns=classes, fill_value=0).to_numpy()
-        rows = cols = classes
-    total = counts.sum()
-    right = sum(counts[r, c] for r in range(len(rows)) for c in range(len(cols)) if is_correct(view, r, c))
-    return counts, rows, cols, float(right / total) if total else 0.0
+        rows = cols = TASKS if view == TASK else MODELS
+        correct = np.eye(len(rows), dtype=bool)
+    _, true, called, _ = _question(view, subset)
+    counts = pd.crosstab(true, called).reindex(index=rows, columns=cols, fill_value=0).to_numpy()
+    return counts, correct, rows, cols
 
 
-def text_in_matrix(d, view, final5, final_models, truth=None):
-    """Where the scanned text falls: the column of the detector's answer (same rules as the app's answers), the row of
-    its true answer when known (Random SIG text, else None), and how often that answer is right over the test set
-    (the column's precision). Returns (column, row, called, precision, n texts with that answer)."""
-    if view == VIEWS[0]:
-        is_ai = max(final5, key=final5.get) != "human"
-        col, called = int(is_ai), "AI" if is_ai else "human"
-        row = None if truth is None else (0 if truth["label"] == "human" else
-                                          1 + (TASK_LABEL[truth["task"]] == "ai_generated"))
-        hit = d[(d["p_ai"] >= 0.5) == is_ai]
-        right = (hit["label"] != "human") == is_ai
-    else:
-        classes, key, pred_key = (TASKS, "task", "pred_task") if view == VIEWS[1] else (MODELS, "model", "pred_model")
-        final = {c: final5[c] for c in TASKS} if view == VIEWS[1] else final_models
-        called = max(final, key=final.get)
-        col = classes.index(called)
-        row = classes.index(truth[key]) if truth is not None and truth[key] in classes else None
-        hit = d[(d["label"] != "human") & (d[pred_key] == called)]
-        right = hit[key] == called
-    return col, row, called, float(right.mean()) if len(hit) else 0.0, len(hit)
+@st.cache_data(show_spinner=False)
+def mistakes(view, subset, by):
+    """How many texts each group has, and how many are wrong."""
+    d, _, _, right = _question(view, subset)
+    return d.assign(wrong=~right).groupby(by)["wrong"].agg(texts="size", wrong="sum").reset_index()
+
+
+def detector_answer(view, scan):
+    """The column of the scanned text."""
+    return {AI_OR_HUMAN: "AI" if scan.is_ai else "human", TASK: scan.task, MODEL: scan.model}[view]
+
+
+def true_answer(view, truth):
+    """The row of the scanned text, or None when it has none."""
+    if not truth:
+        return None
+    if view == AI_OR_HUMAN:
+        return TASK_LABEL.get(truth["task"], "human")
+    return truth["task" if view == TASK else "model"] if truth["label"] != "human" else None

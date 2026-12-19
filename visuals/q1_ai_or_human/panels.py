@@ -1,52 +1,59 @@
-"""Draws Question 1's three panels. `scan` is None until a text has been scanned."""
+"""Draws Question 1: the prediction, the strongest words and the verdict chart."""
 
 import streamlit as st
 
 from visuals.q1_ai_or_human.colours import AI_C, HUMAN_C
 from visuals.q1_ai_or_human.html_parts import gauge_svg
 from visuals.q1_ai_or_human.verdict_chart import verdict_figure
-from visuals.q1_ai_or_human.word_cloud import tug_cloud
-from visuals.shared.helpers import sig_chip
-from visuals.shared.layout import PLOT
+from visuals.q1_ai_or_human.word_bars import tug_bars_html
+from visuals.q1_ai_or_human.word_cloud import tug_cloud_svg
+from visuals.shared.parts import empty_box, html, legend_html, show_chart
+
+WORD_STYLES = ["Word cloud", "Tug-of-war"]
 
 
 def render_prediction(scan, truth):
-    """The verdict pill, P(human) / P(AI) and the gauge."""
+    """The gauge and the verdict."""
+    if scan:
+        p_ai = 1 - scan.final5["human"]
+        verdict, color = ("AI-WRITTEN", AI_C) if scan.is_ai else ("HUMAN-WRITTEN", HUMAN_C)
+        rows = (f'<div class="prow"><i style="background:{HUMAN_C}"></i>Human-like<b>{1 - p_ai:.0%}</b></div>'
+                f'<div class="prow"><i style="background:{AI_C}"></i>AI-like<b>{p_ai:.0%}</b></div>')
+    else:
+        p_ai, verdict, color = None, "NOT SCANNED", "#A9B1BA"
+        rows = '<div class="prow muted">Scan a text to see the verdict.</div>'
+    chip = ""
+    if truth:  # show the true label, and whether the detector was right
+        label = "AI" if truth["label"] == "ai" else "human"
+        right = (label == "AI") == scan.is_ai
+        chip = (f'<span class="truth {"ok" if right else "bad"}">SIG: <b>{label}</b> '
+                f'{"✓" if right else "✗"}</span>')
     with st.container(key="pred"):
-        if scan:
-            p_ai = 1 - scan.final5["human"]
-            pill = (f'<span class="ppill" style="background:{AI_C if scan.is_ai else HUMAN_C}">'
-                    f'{"AI-WRITTEN" if scan.is_ai else "HUMAN-WRITTEN"}</span>')
-            if truth:
-                real = "AI" if truth["label"] == "ai" else "human"
-                pill = f'<div class="ptop">{pill}{sig_chip(f"SIG: <b>{real}</b>", (real == "AI") == scan.is_ai)}</div>'
-            rows = (f'<div class="prow"><i style="background:{HUMAN_C}"></i>Human-like<b>{1 - p_ai:.0%}</b></div>'
-                    f'<div class="prow"><i style="background:{AI_C}"></i>AI-like<b>{p_ai:.0%}</b></div>')
-        else:
-            p_ai, pill = None, '<span class="ppill" style="background:#A9B1BA">NOT SCANNED</span>'
-            rows = '<div class="prow" style="color:#656D76">Scan a text to see the verdict.</div>'
-        st.markdown(f'<div class="hhead"><b>Prediction</b></div><div class="pred">{gauge_svg(p_ai)}'
-                    f'<div class="pside">{pill}{rows}</div></div>', unsafe_allow_html=True)
+        html(f'<div class="pred">{gauge_svg(p_ai)}<div class="pside"><div class="ptop">'
+             f'<span class="ppill" style="background:{color}">{verdict}</span>{chip}</div>{rows}</div></div>')
 
 
-def render_word_cloud(scan):
-    """The strongest words, pulling toward human (blue) or AI (orange)."""
-    with st.container(key="tug"):
-        svg = tug_cloud(scan.totals, scan.uses) if scan else None
-        legend = (f'<div class="tlegend"><span style="color:{HUMAN_C}"><i style="background:{HUMAN_C}"></i>human'
-                  f'</span><span style="color:{AI_C}"><i style="background:{AI_C}"></i>AI</span></div>' if svg else "")
-        body = (f'<div class="tcloud">{svg}</div>' if svg
-                else '<div class="hempty">Scan a text to see its strongest words.</div>')
-        st.markdown(f'<div class="tug"><div class="hhead"><b>Word tug-of-war</b>{legend}</div>{body}</div>',
-                    unsafe_allow_html=True)
+def render_words(scan):
+    """The strongest words, as a cloud or as bars."""
+    if not any(scan.totals.values()):
+        empty_box("This text has no words to weigh.")
+    elif _word_style() == "Tug-of-war":
+        html(tug_bars_html(scan))
+    else:
+        html(f'<div class="tlegend"><span style="color:{HUMAN_C}"><i></i>human</span>'
+             f'<span style="color:{AI_C}"><i></i>AI</span></div>{tug_cloud_svg(scan)}')
 
 
-def render_verdict_stream(scan):
-    """How the verdict forms while the text is read."""
-    with st.container(key="verdict"):
-        if not scan:
-            st.markdown('<div class="hhead"><b>How the verdict forms while reading</b></div>'
-                        '<div class="hempty q3empty">Scan a text to see the verdict form.</div>',
-                        unsafe_allow_html=True)
-            return
-        st.plotly_chart(verdict_figure(scan.c5), key="verdict_stream", **PLOT)
+def _word_style():
+    """The switch between cloud and bars. Streamlit forgets it when the window closes, so we keep a copy."""
+    st.session_state.setdefault("word_switch", st.session_state.get("word_style", WORD_STYLES[0]))
+    st.session_state["word_style"] = st.segmented_control(
+        "Show the words as", WORD_STYLES, key="word_switch", required=True, label_visibility="collapsed")
+    return st.session_state["word_style"]
+
+
+def render_verdict(scan):
+    """P(human) and P(AI) while the text is read."""
+    p_human = scan.final5["human"]
+    html(legend_html([("human", HUMAN_C, p_human, ""), ("AI", AI_C, 1 - p_human, "")]))
+    show_chart(verdict_figure(scan.c5), "verdict_chart")

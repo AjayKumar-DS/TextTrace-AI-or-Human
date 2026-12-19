@@ -1,210 +1,76 @@
-"""Question 3 chart: the answer after every word read, as a path across a hexagon with the six models in the corners."""
+"""The answer after every word as a path in a hexagon, with one model in each corner."""
+
+from functools import lru_cache
 
 import numpy as np
 import plotly.graph_objects as go
 
-from models.reading_path import ReadingPath, fragment
-from visuals.q3_which_model.colours import MODEL_COLORS, MODEL_ICONS, MODEL_ORDER
-from visuals.shared.colours import CARD, FILL, FONT, HOVER, WARM_INK
-from visuals.shared.helpers import ordered
-from visuals.shared.layout import Q3_H, compact
+from models.reading_path import fragment
+from visuals.q3_which_model.colours import MODEL_COLORS, MODEL_ICONS
+from visuals.shared.colours import CARD, FONT, HOVER, INK, readable
+
+MODELS, COLORS = list(MODEL_COLORS), list(MODEL_COLORS.values())
+ANGLES = np.pi / 2 - np.arange(6) * np.pi / 3  # first model on top, then clockwise
+CORNERS = np.c_[np.cos(ANGLES), np.sin(ANGLES)]
+LABEL_SIDE = ["top center" if y > 0.3 else "bottom center" for _, y in CORNERS]
+MAX_FRAMES = 60
 
 
-def _hover(path: ReadingPath, P: np.ndarray, order: list[str], colors: dict) -> list[str]:
-    """Hover label: words read so far, then the top 3 classes with coloured squares and bold percentages."""
-    out = []
-    for i in range(len(P)):
-        top = np.argsort(-P[i])[:3]
-        rows = "<br>".join(
-            f"<span style='color:{colors[order[j]]}'>■</span> {order[j]}  <b>{P[i, j]:.0%}</b>"
-            for j in top
-        )
-        out.append(f"<b>after word {i + 1}</b><br><i>{fragment(path.words, i)}</i><br>{rows}")
-    return out
+@lru_cache(maxsize=8)
+def hexagon_figure(q3):
+    P = q3.ordered(MODELS)
+    n, path = len(P), P @ CORNERS  # likely models pull the dot to their corner
+    lead = [COLORS[j] for j in P.argmax(1)]
+    hover = [_hover(q3.words, i, p) for i, p in enumerate(P)]
 
-
-def _label_position(x: float, y: float) -> str:
-    if y > 0.3:
-        return "top center"
-    if y < -0.3:
-        return "bottom center"
-    return "middle right" if x > 0 else "middle left"
-
-
-def polygon_figure(
-    path: ReadingPath,
-    order: list[str],
-    colors: dict,
-    height: int = 470,
-    max_frames: int = 60,
-    icons: dict | None = None,
-) -> go.Figure:
-    """`icons` (class -> image URI): each corner shows the class logo in place of the coloured dot; the name stays."""
-    P = ordered(path, order)
-    n_class = len(order)
-    angle = (
-        np.pi / 2 - np.arange(n_class) * 2 * np.pi / n_class
-    )  # first class on top, then clockwise
-    V = np.c_[np.cos(angle), np.sin(angle)]
-    xy = P @ V
-    lead = P.argmax(1)
-    hover = _hover(path, P, order, colors)
-
+    # the hexagon with a logo in each corner
     fig = go.Figure()
-    ring = np.r_[V, V[:1]]
-    fig.add_trace(
-        go.Scatter(
-            x=ring[:, 0],
-            y=ring[:, 1],
-            mode="lines",
-            fill="toself",
-            fillcolor=FILL,
-            line=dict(color="#d6cfc2", width=1.5),
-            hoverinfo="skip",
-            showlegend=False,
-        )
-    )
-    for (x, y), c in zip(V, order):
-        fig.add_trace(
-            go.Scatter(
-                x=[0, x],
-                y=[0, y],
-                mode="lines",
-                line=dict(color="#e2dbcf", dash="dot"),
-                hoverinfo="skip",
-                showlegend=False,
-            )
-        )
-        fig.add_trace(
-            go.Scatter(
-                x=[x],
-                y=[y],
-                mode="markers+text",
-                text=[f"<b>{c}</b>"],
-                textposition=_label_position(x, y),
-                marker=dict(
-                    size=26, color=CARD if icons else colors[c], line=dict(color=CARD, width=3),
-                    opacity=0 if icons else 1,
-                ),
-                textfont=dict(size=14, color=colors[c]),
-                hoverinfo="skip",
-                showlegend=False,
-            )
-        )
+    fig.add_scatter(x=np.r_[CORNERS[:, 0], 0], y=np.r_[CORNERS[:, 1], 1], mode="lines", fill="toself",
+                    fillcolor="#F8FAFC", line=dict(color="#D8DEE7", width=1.5), hoverinfo="skip")
+    for (x, y), model, side, share in zip(CORNERS, MODELS, LABEL_SIDE, P[-1]):
+        fig.add_scatter(x=[0, x], y=[0, y], mode="lines", line=dict(color="#D8DEE7", dash="dot"), hoverinfo="skip")
+        fig.add_scatter(x=[x], y=[y], mode="markers+text", text=f"<b>{model}</b>", textposition=side,
+                        customdata=[f"model:{model}"], hoverinfo="text",
+                        hovertext=f"<b>{model}</b> {share:.0%}<br>{q3.lead_note(model)}",
+                        marker=dict(size=26, opacity=0), textfont=dict(size=14, color=readable(MODEL_COLORS[model])))
+        fig.add_layout_image(source=MODEL_ICONS[model], xref="x", yref="y", x=x, y=y, sizex=0.17, sizey=0.17,
+                             xanchor="center", yanchor="middle", layer="above")
 
-    # traces that the animation redraws: path line, path dots, current position
-    def moving(k):
-        return [
-            go.Scatter(
-                x=xy[:k, 0],
-                y=xy[:k, 1],
-                mode="lines",
-                line=dict(color="#9aa8b4", width=2),
-                hoverinfo="skip",
-                showlegend=False,
-            ),
-            go.Scatter(
-                x=xy[:k, 0],
-                y=xy[:k, 1],
-                mode="markers",
-                text=hover[:k],
-                customdata=list(range(1, k + 1)),  # word numbers, so hovering a dot marks the word in the text
-                hoverinfo="text",
-                marker=dict(
-                    size=8,
-                    color=[colors[order[j]] for j in lead[:k]],
-                    line=dict(color=CARD, width=1),
-                ),
-                showlegend=False,
-            ),
-            go.Scatter(
-                x=[xy[k - 1, 0]],
-                y=[xy[k - 1, 1]],
-                mode="markers",
-                text=[hover[k - 1]],
-                customdata=[k],
-                hoverinfo="text",
-                marker=dict(
-                    size=22,
-                    symbol="star",
-                    color=colors[order[lead[k - 1]]],
-                    line=dict(color=WARM_INK, width=1.5),
-                ),
-                showlegend=False,
-            ),
-        ]
+    # the reading path: line, dots and a star at the end; customdata links them to the other views
+    fig.add_scatter(x=path[:, 0], y=path[:, 1], mode="lines", line=dict(color="#9aa8b4", width=2), hoverinfo="skip")
+    fig.add_scatter(x=path[:, 0], y=path[:, 1], mode="markers", text=hover, customdata=list(range(1, n + 1)),
+                    hoverinfo="text", marker=dict(size=8, color=lead, line=dict(color=CARD, width=1)))
+    fig.add_scatter(x=path[-1:, 0], y=path[-1:, 1], mode="markers", text=hover[-1:], customdata=[n], hoverinfo="text",
+                    marker=dict(size=22, symbol="star", color=lead[-1], line=dict(color=INK, width=1.5)))
 
-    n = len(xy)
-    first_moving = len(fig.data)
-    for t in moving(n):
-        fig.add_trace(t)
-    steps = sorted(set(np.linspace(1, n, min(max_frames, n)).round().astype(int)))
-    fig.frames = [
-        go.Frame(
-            data=moving(k),
-            traces=list(range(first_moving, first_moving + 3)),
-            name=str(k),
-        )
-        for k in steps
-    ]
+    # Play: draw the line, dots and star again step by step
+    steps = np.unique(np.linspace(1, n, min(MAX_FRAMES, n)).round().astype(int))
+    line, dots, star = range(len(fig.data) - 3, len(fig.data))
+    fig.frames = [go.Frame(name=str(k), traces=[line, dots, star], data=[
+        dict(type="scatter", x=path[:k, 0], y=path[:k, 1]),
+        dict(type="scatter", x=path[:k, 0], y=path[:k, 1]),
+        dict(type="scatter", x=path[k - 1 : k, 0], y=path[k - 1 : k, 1], marker_color=lead[k - 1]),
+    ]) for k in steps.tolist()]
+    play = dict(label="▶ Play reading", method="animate", args=[None, dict(
+        frame=dict(duration=80, redraw=False), transition=dict(duration=0), mode="immediate")])
 
-    x0, y0 = xy[0]
-    away = (x0 * x0 + y0 * y0) ** 0.5 > 0.15  # start near a corner: put the label on the centre side
-    fig.add_annotation(
-        x=x0, y=y0, text="start", showarrow=True, arrowhead=0, arrowcolor="#9aa8b4",
-        ax=-60 * x0 if away else -30, ay=60 * y0 if away else -25,
-        font=dict(size=11, color="#5c6f7a"), bgcolor=CARD,
-    )
+    x, y = path[0]
+    off_centre = np.hypot(x, y) > 0.15  # then the label goes on the inner side
+    fig.add_annotation(x=x, y=y, text="start", arrowhead=0, arrowcolor="#9aa8b4", bgcolor=CARD,
+                       ax=-60 * x if off_centre else -30, ay=60 * y if off_centre else -25,
+                       font=dict(size=12, color="#4c5d67"))
+    # constrain + scaleanchor: the hexagon is never stretched
     fig.update_layout(
-        height=height,
-        margin=dict(l=20, r=20, t=24, b=20),
-        plot_bgcolor=CARD,
-        paper_bgcolor=CARD,
-        font=FONT,
-        hoverlabel=HOVER,
-        xaxis=dict(visible=False, range=[-1.4, 1.4]),
-        yaxis=dict(visible=False, range=[-1.3, 1.3], scaleanchor="x"),
-        updatemenus=[
-            dict(
-                type="buttons",
-                x=0.0,
-                y=0.02,
-                xanchor="left",
-                yanchor="bottom",
-                showactive=False,
-                buttons=[
-                    dict(
-                        label="▶ Play reading",
-                        method="animate",
-                        args=[
-                            None,
-                            dict(
-                                frame=dict(duration=80, redraw=False),
-                                transition=dict(duration=0),
-                                fromcurrent=False,
-                                mode="immediate",
-                            ),
-                        ],
-                    )
-                ],
-            )
-        ],
-    )
-    if icons:
-        # the logo sits on the corner, where the coloured dot was; the name stays beside it
-        for (x, y), c in zip(V, order):
-            fig.add_layout_image(
-                source=icons[c], xref="x", yref="y", x=x, y=y, sizex=0.17, sizey=0.17,
-                xanchor="center", yanchor="middle", layer="above",
-            )
+        margin=dict(l=8, r=8, t=8, b=8), plot_bgcolor=CARD, paper_bgcolor=CARD, font=FONT, hoverlabel=HOVER,
+        showlegend=False, xaxis=dict(visible=False, range=[-1.4, 1.4], constrain="domain"),
+        yaxis=dict(visible=False, range=[-1.62, 1.55], constrain="domain", scaleanchor="x"),
+        updatemenus=[dict(type="buttons", buttons=[play], showactive=False, font_size=12, pad=dict(t=0, l=0),
+                          x=0, y=0.02, xanchor="left", yanchor="bottom")])
     return fig
 
 
-def hexagon_figure(q3: ReadingPath) -> go.Figure:
-    """The hexagon as the page shows it: compact, grey hexagon, room for the corner labels, small play button."""
-    fig = compact(polygon_figure(q3, MODEL_ORDER, MODEL_COLORS, icons=MODEL_ICONS), Q3_H)
-    fig.update_traces(selector=dict(fill="toself"), fillcolor="#F4F5F7", line_color="#D5D9DE")
-    fig.update_yaxes(range=[-1.62, 1.55])  # room for the top and bottom corner labels
-    fig.update_layout(updatemenus=[dict(fig.layout.updatemenus[0].to_plotly_json(), font=dict(size=9.5),
-                                        pad=dict(t=0, l=0))])
-    return fig
+def _hover(words, i, p):
+    """Hover text: the words just read and the top 3 models."""
+    top = "<br>".join(f"<span style='color:{COLORS[j]}'>■</span> {MODELS[j]}  <b>{p[j]:.0%}</b>"
+                      for j in np.argsort(-p)[:3])
+    return f"<b>after word {i + 1}</b><br><i>{fragment(words, i)}</i><br>{top}"

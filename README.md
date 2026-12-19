@@ -17,17 +17,20 @@ Flow: Input text -> Q1 (AI or human?) -> Q2 (which writing task?) / Q3 (which LL
 | `data/app_inputs/`     | Small files the app reads (built by `scripts/make_app_data.py`)               |
 | `data/raw/`            | Cleaned text data, not in git (only needed to rebuild `data/app_inputs/`)     |
 
-The `visuals/` folders (each question has the same files: `colours.py`, `*_chart.py`, `html_parts.py`, `panels.py`, `style.css`):
+The `visuals/` folders (files have the same name in every folder: `colours.py`, `*_chart.py`, `html_parts.py`, `panels.py`, `style.css`):
 
-| Folder                | Shows                                                                 |
-| --------------------- | --------------------------------------------------------------------- |
-| `q1_ai_or_human/`     | Question 1: prediction gauge, word tug-of-war (cloud or bars), verdict chart, text coloured word by word |
-| `q2_writing_task/`    | Question 2: the ruler of AI involvement                               |
-| `q3_which_model/`     | Question 3: hexagon path, model stream, logos and legend              |
-| `detector_accuracy/`  | How often the detector is right (confusion matrix)                    |
-| `input_box/`          | The input box and its buttons                                         |
-| `hover_links/`        | `hover_links.js`: hovering a chart marks the word in the text         |
-| `shared/`             | Colours, screen layout, helpers, the reading-stream chart, base `style.css` |
+| Folder               | Shows                                                                                  |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `summary/`           | Top left: the title and the short answers to Questions 2 and 3                          |
+| `input_box/`         | The input box and its buttons                                                           |
+| `windows/`           | The toolbar and the windows: `views.py` lists them, `windows.js` moves and resizes them |
+| `q1_ai_or_human/`    | Question 1: prediction gauge, strongest words (cloud or tug-of-war bars), verdict chart, coloured text |
+| `q2_writing_task/`   | Question 2: the ruler of AI involvement                                                 |
+| `q3_which_model/`    | Question 3: hexagon path and the six models' shares                                     |
+| `detector_accuracy/` | How often the detector is right (confusion matrix)                                      |
+| `dataset_explorer/`  | Filters on all test texts, and the wrong answers per source and per year                |
+| `hover_links/`       | `hover_links.js`: pointing at something in one view marks the same words in all views      |
+| `shared/`            | Colours, small page parts, the area chart, base `style.css`                             |
 
 - The split is grouped by `group_id` (70 / 15 / 15), so texts about the same paper, question or original text never appear in two parts.
 - Only 6 models (`gpt_4o, claude, gemini, qwen, llama, deepseek`) plus all human texts are kept, so `meta_tfidf.parquet` has 293,316 rows.
@@ -43,7 +46,7 @@ pip install -r requirements.txt
 ## Run
 
 ```powershell
-streamlit run app.py                        # AI Scanner app (http://localhost:8501)
+streamlit run app.py                        # the app (http://localhost:8501)
 python -m scripts.make_app_data             # optional: rebuild data/app_inputs/ (needs data/raw/)
 ```
 
@@ -55,35 +58,28 @@ python -m scripts.make_app_data             # optional: rebuild data/app_inputs/
 2. If AI, which writing task produced it (generate, polish, rewrite, scratch)?
 3. If AI, which model most likely wrote it?
 
-`.streamlit/config.toml` keeps the app in light mode even when your system uses dark mode.
+Paste a text on the left and select **Scan**, or try a **Random SIG text** (the app then also shows its true label).
+The left side gives the three answers and the text coloured word by word: blue pushes toward human, orange toward AI.
+The right side shows seven views as windows:
 
-The page opens with **Explore the data**, a dashboard over all 293,316 texts.
-A header strip shows the split (training, validation, test, SIG). Source, model and task filters, a
-threshold slider and a score-range slider drive every view below.
+| Window                | Shows                                                                       |
+| --------------------- | --------------------------------------------------------------------------- |
+| Most Notable Words    | The words that push hardest, as a word cloud or as tug-of-war bars            |
+| Writing task          | The ruler human → polish → rewrite → generate → scratch, with the reading trail |
+| Hexagon               | How the closest model changes while the text is read                          |
+| Human vs AI           | P(human) and P(AI) after every word                                           |
+| Model Distribution    | The six models' shares after every word                                       |
+| Confusion Matrix      | How often the detector is right on 59,039 held-out test texts                 |
+| Explore the Dataset   | Wrong answers per source and per year; what you choose here filters the confusion matrix |
 
-- Row 1, what is in the data: the **training set** (a donut of labels that follows the filters, plus AI writing
-  task and AI model bars you can drag across to filter) next to
-  **(A)** a large Sankey flow from source to text type.
-- Row 2, per source: **(B)** the 59,039 held-out test texts (B-test + SIG, never used in training) and
-  **(C)** error rates, with the sources in the same order.
-- Row 3: **(D)** the TF-IDF detector's AI-score distributions with the threshold and the wrong side shaded.
-
-Dragging across the task and model bars, B, C or D selects too, and every view updates. Blue means human, light orange AI-modified
-and dark orange AI-generated throughout; writing tasks take the colour of the label they produce. Training
-and split counts come from `data/tfidf_features/meta_tfidf.parquet`; detector scores come from
-`data/app_inputs/corpus_predictions.parquet`, built with `python -m scripts.make_app_data` (needs `data/raw/`).
-
-Below it, the scanner checks a single text. Paste text into the box on the left. The **All at a glance**
-panel on the right updates when you leave the box: counts, a key-word cloud (words used more than once; bigger
-and darker = used more often) and a sentence-rhythm line chart (words per sentence, in reading order).
-
-Select **Scan** to see the answers. Question 1 gets a verdict ring, a dot grid of how each word "voted",
-the strongest signal words, the text highlighted word by word (blue = pushes toward human, orange =
-toward AI), a word tug-of-war, and a sentence heatmap that quotes the most AI-like and most human-like
-sentence. Questions 2 and 3 appear below.
-
-Word strengths come straight from the logistic-regression weights on the TF-IDF features the model
-actually sees. The model reads only the first 150 words; anything after that is greyed out.
+The bar above the windows opens and closes them. Drag a window by its title bar, resize it from any edge, double-click the bar for full screen (closing a
+window gives its space to the others, opening it again brings the old layout back; **Tidy up** restores the grid), and use ⓘ to read how
+the view is calculated. All views are linked: point at a word, a chart point, a bar, a hexagon
+corner or a matrix cell, and the same words are marked in the text and in every other window.
+**Drag** over words or points, or click one, to keep them marked (Esc or × clears). With the keyboard: Tab to the text or a
+chart, arrow keys to move, Shift + arrows to select, Enter to keep. Letters are at least 12 px with a contrast of 4.5 to 1. The writing-task and model views
+close when a text reads as human. Word strengths come straight from the logistic-regression weights. Texts are read in
+150-word parts, at most 1,500 words; anything after that is greyed out.
 
 The app uses `models/classifier.py`, `data/tfidf_features/tfidf_clean.joblib`,
 `models/lr_baseline_5class_clean.joblib` (questions 1 and 2) and

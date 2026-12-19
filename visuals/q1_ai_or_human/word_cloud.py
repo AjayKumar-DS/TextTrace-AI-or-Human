@@ -1,93 +1,74 @@
-"""The word tug-of-war: a word cloud of the words that push the verdict most (size = push), drawn as SVG."""
+"""The strongest words as a word cloud. The harder a word pushes, the larger it is."""
 
 import base64
 import io
 import logging
+from functools import lru_cache
 from html import escape
 from pathlib import Path
 
-import matplotlib
-import streamlit as st
 from fontTools import subset
 from PIL import ImageFont
 from wordcloud import WordCloud
 
+from calculations.word_evidence import strongest_words
 from visuals.q1_ai_or_human.colours import AI_C, HUMAN_C
-from visuals.shared.colours import INK
 
-logging.getLogger("fontTools").setLevel(logging.ERROR)  # notes about font tables it drops while subsetting
+logging.getLogger("fontTools").setLevel(logging.ERROR)  # hide its harmless messages
 
-CLOUD_FONT = str(Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans-Bold.ttf")
-
-
-def cloud_font(chars):
-    """The cloud's layout font (DejaVu Sans Bold) cut down to the letters used, as base64 TTF (~10 KB), so the browser
-    draws exactly the glyphs `wordcloud` measured and no word overlaps another."""
-    opts = subset.Options()
-    font = subset.load_font(CLOUD_FONT, opts)
-    sub = subset.Subsetter(opts)
-    sub.populate(text=chars)
-    sub.subset(font)
-    buf = io.BytesIO()
-    subset.save_font(font, buf, opts)
-    return base64.b64encode(buf.getvalue()).decode()
+FONT = str(Path(__file__).parent / "SourceSans-Bold.ttf")  # by Adobe, SIL Open Font License
+WIDTH, HEIGHT = 440, 290
+CARD_W, CARD_H = 262, 68
 
 
-def tug_cloud_svg(totals, uses, per_side=14, width=760, height=125):
-    """Word cloud of the strongest pushes as SVG, so every word has a hover card. `wordcloud` only does the layout:
-    with relative_scaling=1 a word's font size is proportional to its push. Blue = toward human, orange = toward AI."""
-    ai = sorted(((w, s) for w, s in totals.items() if s > 0), key=lambda x: -x[1])[:per_side]
-    human = sorted(((w, -s) for w, s in totals.items() if s < 0), key=lambda x: -x[1])[:per_side]
-    freqs = dict(ai + human)
-    if not freqs:
-        return None
-    layout = WordCloud(
-        width=width, height=height, font_path=CLOUD_FONT, prefer_horizontal=1.0, relative_scaling=1.0,
-        min_font_size=10, max_font_size=70, margin=12, random_state=7,
-    ).generate_from_frequencies(freqs).layout_
-    total_push = sum(freqs.values())
-    words, cards, rules = [], [], []
-    for i, ((word, push), size, (row, col), _, _) in enumerate(layout):
-        font = ImageFont.truetype(CLOUD_FONT, size)
-        ascent, _ = font.getmetrics()
-        left, ink_top, _, _ = font.getbbox(word, anchor="la")
-        w = font.getlength(word)
-        toward_ai = totals[word] > 0
-        color = AI_C if toward_ai else HUMAN_C
-        # `wordcloud` puts the word's ink box at (col, row); SVG places the baseline, so shift by the ink offsets
-        words.append(
-            f'<g class="w" id="w{i}" data-word="{escape(word)}"><text x="{col - left:.1f}" '
-            f'y="{row + ascent - ink_top:.1f}" font-size="{size}" fill="{color}" '
-            f'textLength="{w:.0f}" lengthAdjust="spacingAndGlyphs">{escape(word)}</text></g>'
-        )
-        # hover card beside the word (right, or left if no room), always fully inside the picture
-        cw, ch = 210, 54
-        cx = col + w + 8 if col + w + 8 + cw <= width - 2 else col - cw - 8
-        cx = min(max(cx, 2), width - cw - 2)
-        cy = min(max(row + size / 2 - ch / 2, 2), height - ch - 2)
-        cards.append(
-            f'<g class="card" id="t{i}" transform="translate({cx:.0f},{cy:.0f})">'
-            f'<rect width="{cw}" height="{ch}" rx="8" fill="{INK}" opacity=".94"/>'
-            f'<rect width="5" height="{ch}" rx="2" fill="{color}"/>'
-            f'<text x="14" y="19" class="c1">{escape(word)}</text>'
-            f'<text x="14" y="34" class="c2">pushes toward {"AI" if toward_ai else "human"}: {push:.2f}</text>'
-            f'<text x="14" y="47" class="c3">{100 * push / total_push:.0f}% of the shown push · used {uses[word]}×</text>'
-            "</g>"
-        )
-        rules.append(f".tsvg:has(#w{i}:hover) #t{i}")
-    style = (
-        f"<style>@font-face{{font-family:CloudFace;font-weight:700;src:url(data:font/ttf;base64,{cloud_font(''.join(freqs))})"
-        " format('truetype')}"
-        ".tsvg .w text{font-family:CloudFace,'DejaVu Sans',Verdana,sans-serif;font-weight:700;cursor:default;"
-        "transition:opacity .15s} .tsvg:has(.w:hover) .w:not(:hover) text{opacity:.18}"
-        ".tsvg .card{display:none;pointer-events:none} .tsvg .card text{font-family:'Source Sans Pro',sans-serif;"
-        "fill:white} .tsvg .c1{font-size:15px;font-weight:700} .tsvg .c2{font-size:12.5px;font-weight:600}"
-        ".tsvg .c3{font-size:11.5px;opacity:.75}" + ",".join(rules) + "{display:inline}</style>"
-    )
-    return (
-        f'{style}<svg class="tsvg" viewBox="0 0 {width} {height}" role="img" aria-label="Word cloud of the words that '
-        f'push the text most toward human (blue) or AI (orange)">{"".join(words)}{"".join(cards)}</svg>'
-    )
+@lru_cache(maxsize=8)
+def tug_cloud_svg(scan, per_side=16):
+    """`wordcloud` finds a place for each word; we draw them as SVG, so each word can have a hover card."""
+    human, ai = strongest_words(scan.totals, per_side)
+    pushes = dict(ai + human)
+    layout = WordCloud(width=WIDTH, height=HEIGHT, font_path=FONT, prefer_horizontal=1.0, relative_scaling=0.5,
+                       min_font_size=15, max_font_size=56, margin=8, random_state=7,
+                       ).generate_from_frequencies(pushes).layout_
+    words, cards, show_card = "", "", []
+    for i, ((word, push), size, (top, left), _, _) in enumerate(layout):
+        side, color = ("AI", AI_C) if scan.totals[word] > 0 else ("human", HUMAN_C)
+        # `wordcloud` gives the top left of the letters, SVG needs the baseline
+        font = ImageFont.truetype(FONT, size)
+        ink_left, ink_top, _, _ = font.getbbox(word)
+        width, baseline = font.getlength(word), top + font.getmetrics()[0] - ink_top
+        words += (f'<g class="w" id="w{i}" data-word="{escape(word)}"><text x="{left - ink_left:.1f}" y="{baseline:.1f}" '
+                  f'font-size="{size}" fill="{color}" textLength="{width:.0f}" lengthAdjust="spacingAndGlyphs">'
+                  f'{escape(word)}</text></g>')
+        lines = (escape(word), f"pushes toward {side}: {push:.2f}",
+                 f"{push / sum(pushes.values()):.0%} of the shown push · used {scan.uses[word]}×")
+        cards += _card(i, lines, color, left, left + width, top + size / 2)
+        show_card.append(f".tsvg:has(#w{i}:is(:hover, .current)) #t{i}")
+    return (f'<style>@font-face{{font-family:CloudFace;src:url(data:font/ttf;base64,{_small_font("".join(pushes))})}}'
+            f'{",".join(show_card)}{{display:inline}}</style>'
+            f'<svg class="tsvg" viewBox="0 0 {WIDTH} {HEIGHT}" role="img" aria-label="Word cloud of the words that push '
+            f'the text most toward human (blue) or AI (orange)">{words}{cards}</svg>')
 
 
-tug_cloud = st.cache_data(show_spinner=False)(tug_cloud_svg)
+def _card(i, lines, color, left, right, middle):
+    """The hover card of word i: right of the word, or left of it if there is no room."""
+    x = right + 8 if right + 8 + CARD_W <= WIDTH - 2 else left - CARD_W - 8
+    x = min(max(x, 2), WIDTH - CARD_W - 2)  # never outside the picture
+    y = min(max(middle - CARD_H / 2, 2), HEIGHT - CARD_H - 2)
+    return (f'<g class="card" id="t{i}" transform="translate({x:.0f},{y:.0f})">'
+            f'<rect class="box" width="{CARD_W}" height="{CARD_H}" rx="8"/>'
+            f'<rect width="5" height="{CARD_H}" rx="2" fill="{color}"/>'
+            f'<text x="14" y="22" class="c1">{lines[0]}</text>'
+            f'<text x="14" y="41" class="c2">{lines[1]}</text>'
+            f'<text x="14" y="59" class="c3">{lines[2]}</text></g>')
+
+
+def _small_font(letters):
+    """The font with only the letters we need. The browser must use the same font as `wordcloud`, or words
+    would overlap."""
+    font = subset.load_font(FONT, subset.Options())
+    cutter = subset.Subsetter()
+    cutter.populate(text=letters)
+    cutter.subset(font)
+    file = io.BytesIO()
+    font.save(file)
+    return base64.b64encode(file.getvalue()).decode()

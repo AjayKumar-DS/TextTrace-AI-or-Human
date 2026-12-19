@@ -1,24 +1,25 @@
-/* The input box and its buttons */
-.st-key-editor {padding:.7rem .9rem!important;gap:.5rem!important;box-sizing:border-box}
-.ehead {display:flex;align-items:center;gap:.8rem;line-height:1.3;padding:.05rem 0 .1rem}
-.ewarn {font-size:.78rem;color:#b0453a}
-.st-key-editor [data-testid="stTextAreaRootElement"] {border:1px solid var(--line)!important;border-radius:8px;overflow:hidden}
+/* the text card: the box or the coloured text, and the buttons */
+.st-key-editor {height:100%;padding:.85rem 1rem .9rem!important;gap:.5rem!important}
+.st-key-editor > [data-testid="stElementContainer"]:has(textarea, .heat-text) {flex:1 1 0!important;min-height:0}
+.st-key-editor :is(div:has(> textarea), div:has(textarea), div:has(.heat-text)) {height:100%}
+.texthead .warn {color:#b0453a;background:#fdeceb}
+.texthead .warn:empty {display:none}
+.st-key-editor [data-testid="stTextAreaRootElement"] {border:1px solid var(--line)!important;border-radius:8px}
 .st-key-editor [data-testid="stTextAreaRootElement"]:focus-within {border-color:var(--accent)!important;
     box-shadow:0 0 0 2px #3d465122}
-.st-key-editor [data-baseweb="textarea"], .st-key-editor [data-baseweb="textarea"] > div,
-.st-key-editor textarea {border:0!important;background:#FAFBFC!important;box-shadow:none!important;outline:none!important}
-.st-key-editor textarea {color:var(--ink)!important;font-size:.88rem;line-height:1.45;padding:.5rem .65rem!important;
-    height:calc(var(--r2) - 6.5rem)!important;min-height:0!important}
-.st-key-editor div:has(> [data-testid="stTextArea"]) {flex:1 1 auto;min-height:0}
-.st-key-editor_buttons {gap:.4rem;align-items:center}
-.st-key-editor_buttons button {min-height:0!important;padding:.22rem .8rem!important;font-size:.82rem;
-    font-weight:600;border-radius:7px!important;box-shadow:none!important}
-.st-key-editor_buttons button p {font-size:.82rem!important}
-.st-key-scan button, .st-key-new button {background:var(--accent)!important;color:white!important;
-    border:1px solid var(--accent)!important}
-.st-key-scan button:hover, .st-key-new button:hover {background:var(--accent-d)!important;border-color:var(--accent-d)!important}
-.st-key-random button, .st-key-edit button {background:var(--page)!important;color:var(--ink)!important;
-    border:1px solid #CDD2D8!important}
-.st-key-random button:hover, .st-key-edit button:hover {background:#F3F4F6!important;border-color:var(--accent)!important}
-.st-key-editor button:focus-visible {outline:2px solid var(--accent-d)!important;outline-offset:2px}
-.wcount {margin-left:auto;font-size:.75rem;color:var(--muted);white-space:nowrap}
+.st-key-editor textarea {height:100%!important;min-height:0!important;resize:none;padding:.5rem .65rem!important;
+    background:white;color:var(--ink)!important;font-size:.88rem;line-height:1.45}
+
+.st-key-editor_buttons {gap:.4rem;align-items:center;padding-top:.6rem;border-top:1px solid var(--line)}
+.st-key-editor_buttons > [data-testid="stElementContainer"] {flex:1 1 auto!important;width:auto!important}
+.st-key-editor_buttons button {width:100%;min-height:0;padding:.42rem .5rem;font-size:.86rem;white-space:nowrap;
+    border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+/* small screens: no icons, so the buttons stay in one row */
+@media (max-width: 1400px) {
+    .st-key-editor_buttons button span:has(> [data-testid="stIconMaterial"]) {display:none}}
+.st-key-editor_buttons button:hover {background:var(--page);border-color:var(--accent);color:var(--ink)}
+.st-key-editor_buttons button:focus-visible {outline:2px solid var(--accent-d);outline-offset:2px}
+.st-key-editor_buttons button p {font-size:.86rem;font-weight:600}
+.st-key-editor_buttons :is(.st-key-scan, .st-key-new) button {background:var(--accent);border-color:var(--accent);
+    color:white}
+.st-key-editor_buttons :is(.st-key-scan, .st-key-new) button:hover {background:var(--accent-d)}

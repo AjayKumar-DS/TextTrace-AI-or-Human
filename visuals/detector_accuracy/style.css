@@ -1,18 +1,13 @@
-/* How often the detector is right: the question switch, the stat chips and the matrix */
-.st-key-conf {padding:.7rem .9rem .5rem!important;gap:.25rem!important}
-.st-key-conf [data-testid="stButtonGroup"] button {min-height:0!important;padding:.1rem .55rem!important;font-size:.74rem}
-.st-key-conf [data-testid="stButtonGroup"] button p {font-size:.74rem!important}
-.st-key-conf_head {gap:.35rem!important;flex:none}
-.st-key-conf_head [data-testid="stElementContainer"] {width:auto!important}
+/* above the confusion matrix: the switch and the two numbers */
+.st-key-conf_head {gap:.35rem!important;padding-top:.35rem;flex:none}
 .cchips {display:flex;gap:.45rem}
-.cchip {flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.45rem;
-    row-gap:.2rem;padding:.35rem .55rem;border-radius:9px;background:#E4E7EB;color:var(--ink);cursor:help}
-.cchip b {font-size:1.15rem;font-weight:800;line-height:1}
-.cchip span {font-size:.7rem;line-height:1.15;color:var(--muted)}
-.cchip span b {font-size:.7rem;font-weight:700;color:inherit}
-.cchip i {grid-column:1 / -1;height:4px;border-radius:999px;background:#CDD2D8;overflow:hidden}
-.cchip i em {display:block;height:100%;background:var(--muted);border-radius:999px}
+.cchip {flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.2rem .45rem;
+    padding:.35rem .55rem;border-radius:9px;background:var(--line);color:var(--ink);cursor:help}
+.cchip > b {font-size:1.15rem;font-weight:800;line-height:1}
+.cchip span {font-size:.75rem;line-height:1.15;color:var(--muted)}
+.cchip i {grid-column:1 / -1;height:4px;border-radius:999px;background:var(--line);overflow:hidden}
+.cchip em {display:block;height:100%;background:var(--muted)}
 .cchip.dark {background:var(--ink);color:white}
 .cchip.dark span {color:#C9CED4}
 .cchip.dark i {background:#4A525C}
-.cchip.dark i em {background:white}
+.cchip.dark em {background:white}
