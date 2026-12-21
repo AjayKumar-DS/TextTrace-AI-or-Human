@@ -4,7 +4,7 @@ import numpy as np
 import plotly.graph_objects as go
 
 from models.reading_path import ReadingPath, fragment, turning_points
-from visuals.shared.colours import CARD, FONT, GRID, HOVER, INK, blend, readable
+from visuals.shared.colours import CARD, FONT, GRID, HOVER, INK, blend, luminance, readable
 
 
 def stream_figure(path: ReadingPath, colors: dict, soft=False):
@@ -26,6 +26,7 @@ def stream_figure(path: ReadingPath, colors: dict, soft=False):
     if len(path.spans) > 1:
         _mark_parts(fig, path.spans)
     _mark_turning_points(fig, path, colors)
+    _name_bands(fig, path, colors, soft)
     fig.update_layout(
         margin=dict(l=40, r=18, t=6, b=30), plot_bgcolor=CARD, paper_bgcolor=CARD, font=FONT, showlegend=False,
         hovermode="x unified", hoverlabel=HOVER,
@@ -47,6 +48,19 @@ def _mark_parts(fig, spans):
             continue  # too short for its label
         fig.add_annotation(x=start + 1, y=2, text=f"part {k + 1}", showarrow=False, xanchor="left", yanchor="bottom",
                            font=dict(size=12, color="white"), bgcolor="rgba(23,32,51,.72)", borderpad=2)
+
+
+def _name_bands(fig, path, colors, soft):
+    """Write each band's name at its end, so the chart can be read without telling the colours apart."""
+    final = path.ordered(colors)[-1]
+    bottom = 0
+    for (name, color), share in zip(colors.items(), final):
+        if share >= 0.1:  # smaller bands have no room; the legend still names them
+            fill = blend(color, CARD, 0.22 if soft else 0.82)
+            fig.add_annotation(x=len(path.words), y=100 * (bottom + share / 2), text=f"<b>{name}</b>",
+                               showarrow=False, xanchor="right", xshift=-4,
+                               font=dict(size=12, color="white" if luminance(fill) < 0.3 else INK))
+        bottom += share
 
 
 def _mark_turning_points(fig, path, colors):

@@ -2,7 +2,8 @@
 
 from visuals.q1_ai_or_human.colours import AI_C, HUMAN_C, MOD_C
 
-TASK_COLOR = {"scratch": AI_C, "generate": "#D9773A", "rewrite": MOD_C, "polish": "#F0C792"}
+# even steps, so neighbours stay apart also for colour-blind readers
+TASK_COLOR = {"scratch": AI_C, "generate": "#CE7333", "rewrite": MOD_C, "polish": "#F4BD68"}
 RULER = ["human", "polish", "rewrite", "generate", "scratch"]  # the stops, from no AI to all AI
 RULER_C = {"human": HUMAN_C, **TASK_COLOR}
 RULER_NOTE = {"human": "written by a person", "polish": "AI-modified: polished", "rewrite": "AI-modified: rewritten",
