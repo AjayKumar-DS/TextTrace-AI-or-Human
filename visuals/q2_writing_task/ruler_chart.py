@@ -7,7 +7,7 @@ import numpy as np
 from plotly.subplots import make_subplots
 
 from visuals.q2_writing_task.colours import RULER, RULER_C, RULER_NOTE
-from visuals.shared.colours import CARD, FONT, INK, MUTED
+from visuals.shared.colours import CARD, FONT, INK, MUTED, readable
 
 
 @lru_cache(maxsize=8)
@@ -24,7 +24,8 @@ def ruler_figure(c5):
     fig = make_subplots(rows=2, cols=1, shared_xaxes=True, row_heights=[0.36, 0.64], vertical_spacing=0.15)
 
     # top: the bars
-    fig.add_bar(x=stops, y=final, marker=dict(color=[RULER_C[t] for t in RULER], line_width=0),
+    fig.add_bar(x=stops, y=final, marker=dict(color=[RULER_C[t] for t in RULER],
+                line=dict(color=[readable(RULER_C[t]) for t in RULER], width=1)),  # outline: light bars stay visible
                 text=[f"{p:.0%}" for p in final], textposition="outside", cliponaxis=False,
                 textfont=dict(size=12, color=INK), width=0.62, hoverinfo="skip", row=1, col=1)
     # invisible full-height bars, so that a 0% bar can be pointed at too

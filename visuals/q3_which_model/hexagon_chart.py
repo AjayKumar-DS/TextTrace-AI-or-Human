@@ -39,7 +39,7 @@ def hexagon_figure(q3):
     # the reading path: line, dots and a star at the end; customdata links them to the other views
     fig.add_scatter(x=path[:, 0], y=path[:, 1], mode="lines", line=dict(color="#9aa8b4", width=2), hoverinfo="skip")
     fig.add_scatter(x=path[:, 0], y=path[:, 1], mode="markers", text=hover, customdata=list(range(1, n + 1)),
-                    hoverinfo="text", marker=dict(size=8, color=lead, line=dict(color=CARD, width=1)))
+                    hoverinfo="text", marker=dict(size=8, color=lead, line=dict(color="rgba(23,32,51,.45)", width=0.8)))  # outline for light colours
     fig.add_scatter(x=path[-1:, 0], y=path[-1:, 1], mode="markers", text=hover[-1:], customdata=[n], hoverinfo="text",
                     marker=dict(size=22, symbol="star", color=lead[-1], line=dict(color=INK, width=1.5)))
 
